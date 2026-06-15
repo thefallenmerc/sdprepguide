@@ -1,0 +1,42 @@
+---
+import { render } from 'astro:content';
+import ChapterLayout from '../../../../layouts/ChapterLayout.astro';
+import {
+  getCurriculum,
+  getPrevNext,
+  type ChapterNode,
+  type CourseNode,
+} from '../../../../lib/curriculum';
+
+export async function getStaticPaths() {
+  const curriculum = await getCurriculum();
+  return curriculum.flatMap((course) =>
+    course.modules.flatMap((module) =>
+      module.chapters.map((chapter) => ({
+        params: { course: course.slug, module: module.slug, chapter: chapter.slug },
+        props: { chapter, course },
+      }))
+    )
+  );
+}
+
+interface Props {
+  chapter: ChapterNode;
+  course: CourseNode;
+}
+const { chapter, course } = Astro.props;
+const { Content, headings, remarkPluginFrontmatter } = await render(chapter.entry);
+const { prev, next } = await getPrevNext(chapter.key);
+---
+
+<ChapterLayout
+  chapter={chapter}
+  course={course}
+  prev={prev}
+  next={next}
+  headings={headings}
+  estMinutes={remarkPluginFrontmatter.estMinutes}
+  hasMermaid={Boolean(remarkPluginFrontmatter.hasMermaid)}
+>
+  <Content />
+</ChapterLayout>

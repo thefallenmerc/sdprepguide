@@ -1,0 +1,30 @@
+---
+import type { ChapterNode } from '../../lib/curriculum';
+
+interface Props {
+  prev: ChapterNode | null;
+  next: ChapterNode | null;
+}
+const { prev, next } = Astro.props;
+---
+
+<nav class="prevnext" aria-label="Chapter navigation">
+  {
+    prev ? (
+      <a class="prevnext-card card" href={prev.path} rel="prev">
+        <span class="mono-stat">&larr; Previous</span>
+        <span class="prevnext-title">{prev.entry.data.title}</span>
+      </a>
+    ) : (
+      <span />
+    )
+  }
+  {
+    next && (
+      <a class="prevnext-card card next" href={next.path} rel="next">
+        <span class="mono-stat">Next &rarr;</span>
+        <span class="prevnext-title">{next.entry.data.title}</span>
+      </a>
+    )
+  }
+</nav>

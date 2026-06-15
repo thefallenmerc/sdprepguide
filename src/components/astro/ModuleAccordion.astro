@@ -1,0 +1,61 @@
+---
+import type { ModuleNode } from '../../lib/curriculum';
+import ProgressBar from '../islands/ProgressBar';
+
+interface Props {
+  module: ModuleNode;
+  currentKey?: string;
+  compact?: boolean; // sidebar variant
+}
+const { module, currentKey, compact = false } = Astro.props;
+const containsCurrent = module.chapters.some((c) => c.key === currentKey);
+---
+
+<details
+  class:list={['module-accordion', { compact }]}
+  open={containsCurrent || !compact}
+  id={module.slug}
+>
+  <summary>
+    <span class="module-order mono-stat">
+      M{module.entry.data.order}
+    </span>
+    <span class="module-title">{module.entry.data.title}</span>
+    <span class="module-meta">
+      <ProgressBar
+        client:load
+        prefix={`${module.courseSlug}/${module.slug}`}
+        total={module.chapters.length}
+        showLabel={!compact}
+      />
+    </span>
+    <span class="module-chevron" aria-hidden="true">▾</span>
+  </summary>
+  {!compact && <p class="module-description">{module.entry.data.description}</p>}
+  <ol class="spine">
+    {
+      module.chapters.map((chapter) => (
+        <li
+          data-chapter-key={chapter.key}
+          class:list={{ current: chapter.key === currentKey }}
+        >
+          <span class="node" aria-hidden="true" />
+          <a href={chapter.path} aria-current={chapter.key === currentKey ? 'page' : undefined}>
+            <span class="chapter-title">{chapter.entry.data.title}</span>
+            {!compact && (
+              <span class="chapter-meta">
+                {chapter.entry.data.status === 'stub' ? (
+                  <span class="badge stub">coming soon</span>
+                ) : (
+                  <span class={`badge difficulty-${chapter.entry.data.difficulty}`}>
+                    {chapter.entry.data.difficulty}
+                  </span>
+                )}
+              </span>
+            )}
+          </a>
+        </li>
+      ))
+    }
+  </ol>
+</details>

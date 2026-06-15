@@ -1,0 +1,19 @@
+---
+import CourseLayout from '../../../layouts/CourseLayout.astro';
+import { getCurriculum, type CourseNode } from '../../../lib/curriculum';
+
+export async function getStaticPaths() {
+  const curriculum = await getCurriculum();
+  return curriculum.map((course) => ({
+    params: { course: course.slug },
+    props: { course },
+  }));
+}
+
+interface Props {
+  course: CourseNode;
+}
+const { course } = Astro.props;
+---
+
+<CourseLayout course={course} />

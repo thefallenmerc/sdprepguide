@@ -1,0 +1,71 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CourseCard from '../components/astro/CourseCard.astro';
+import HeroDiagram from '../components/astro/HeroDiagram.astro';
+import ResumeCard from '../components/islands/ResumeCard';
+import { getCurriculum } from '../lib/curriculum';
+
+const curriculum = await getCurriculum();
+const totalChapters = curriculum.reduce((n, c) => n + c.chapterCount, 0);
+---
+
+<BaseLayout
+  title="sdprepguide — master the systems interview"
+  description="A free, structured prep guide for tech-lead, SDE-3 and staff interviews: system design in depth, distributed-systems patterns, tech deep dives, and DSA — with progress tracking, diagrams, and curated resources."
+>
+  <main>
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <span class="eyebrow">Interview prep, structured like a syllabus</span>
+          <h1>Master the <span class="hero-accent">systems</span> interview.</h1>
+          <p class="lede">
+            Requirements, capacity math, diagrams, deep dives, trade-offs — every chapter follows
+            the structure interviewers actually grade. Four courses, {totalChapters} chapters,
+            progress saved in your browser.
+          </p>
+          <div class="hero-cta">
+            <a class="btn" href="/courses/system-design/">Start with System Design</a>
+            <a class="btn ghost" href="/courses/">Browse all courses</a>
+          </div>
+        </div>
+        <HeroDiagram />
+      </div>
+      <div class="wrap">
+        <ResumeCard client:load />
+      </div>
+    </section>
+
+    <section class="wrap course-grid-section">
+      <h2 class="section-title">The syllabus</h2>
+      <p class="section-note">
+        Work through them in order, or jump to what your next loop needs.
+      </p>
+      <div class="course-grid">
+        {curriculum.map((course) => <CourseCard course={course} />)}
+      </div>
+    </section>
+
+    <section class="wrap method-section">
+      <h2 class="section-title">Every design problem, one discipline</h2>
+      <ol class="method-steps">
+        <li>
+          <span class="mono-stat">01 · requirements</span>
+          <p>Functional and non-functional, scoped out loud — the way a staff engineer drives.</p>
+        </li>
+        <li>
+          <span class="mono-stat">02 · capacity</span>
+          <p>Back-of-envelope QPS, storage and bandwidth math, shown step by step.</p>
+        </li>
+        <li>
+          <span class="mono-stat">03 · design</span>
+          <p>APIs, data models, and high-level diagrams that evolve as constraints land.</p>
+        </li>
+        <li>
+          <span class="mono-stat">04 · deep dives</span>
+          <p>Bottlenecks, failure modes, and the trade-off conversation that earns the level.</p>
+        </li>
+      </ol>
+    </section>
+  </main>
+</BaseLayout>

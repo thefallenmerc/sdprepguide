@@ -1,0 +1,25 @@
+---
+import type { ChapterNode } from '../../lib/curriculum';
+
+interface Props {
+  chapter: ChapterNode;
+  estMinutes?: number;
+}
+const { chapter, estMinutes } = Astro.props;
+const { difficulty, chapterType, companies, status } = chapter.entry.data;
+---
+
+<div class="chapter-meta-row">
+  <span class="badge accent">{chapterType}</span>
+  <span class={`badge difficulty-${difficulty}`}>{difficulty}</span>
+  {estMinutes && <span class="badge">{estMinutes} min read</span>}
+  {status === 'stub' && <span class="badge stub">coming soon</span>}
+  {
+    companies.length > 0 && (
+      <span class="asked-at mono-stat">
+        asked at&nbsp;
+        {companies.join(' · ')}
+      </span>
+    )
+  }
+</div>

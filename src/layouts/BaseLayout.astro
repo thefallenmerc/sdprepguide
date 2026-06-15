@@ -1,0 +1,82 @@
+---
+import '../styles/global.css';
+import '../styles/app.css';
+import Header from '../components/astro/Header.astro';
+import Footer from '../components/astro/Footer.astro';
+import SearchModal from '../components/islands/SearchModal';
+
+interface Props {
+  title: string;
+  description: string;
+}
+const { title, description } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta name="generator" content={Astro.generator} />
+    <script is:inline>
+      // Pre-paint theme resolution — must run before first render to avoid FOUC.
+      (() => {
+        let theme = 'system';
+        try {
+          theme = JSON.parse(localStorage.getItem('sdpg:prefs:v1') || '{}').theme || 'system';
+        } catch {}
+        const dark =
+          theme === 'dark' ||
+          (theme === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+      })();
+    </script>
+  </head>
+  <body>
+    <Header />
+    <slot />
+    <Footer />
+    <SearchModal client:idle />
+    <script>
+      // Theme toggle: persists into prefs, notifies listeners (mermaid re-render).
+      document.getElementById('theme-toggle')?.addEventListener('click', () => {
+        const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+        document.documentElement.dataset.theme = next;
+        try {
+          const prefs = JSON.parse(localStorage.getItem('sdpg:prefs:v1') || '{}');
+          prefs.theme = next;
+          localStorage.setItem('sdpg:prefs:v1', JSON.stringify(prefs));
+        } catch {}
+        window.dispatchEvent(new CustomEvent('sdpg:themechange'));
+      });
+
+      document.getElementById('search-open')?.addEventListener('click', () => {
+        window.dispatchEvent(new CustomEvent('sdpg:opensearch'));
+      });
+
+      // Fill pipeline-spine nodes from saved progress (no framework needed).
+      function markSpine() {
+        let completed: Record<string, unknown> = {};
+        try {
+          completed = JSON.parse(localStorage.getItem('sdpg:progress:v1') || '{}').completed ?? {};
+        } catch {}
+        document.querySelectorAll<HTMLElement>('[data-chapter-key]').forEach((li) => {
+          li.classList.toggle('done', Boolean(completed[li.dataset.chapterKey!]));
+        });
+      }
+      markSpine();
+      window.addEventListener('sdpg:progresschange', markSpine);
+      window.addEventListener('storage', (e) => {
+        if (e.key === 'sdpg:progress:v1') markSpine();
+      });
+    </script>
+  </body>
+</html>

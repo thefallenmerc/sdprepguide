@@ -1,0 +1,44 @@
+---
+import type { CourseNode } from '../../lib/curriculum';
+import ProgressBar from '../islands/ProgressBar';
+
+interface Props {
+  course: CourseNode;
+}
+const { course } = Astro.props;
+const { title, tagline, accent, status } = course.entry.data;
+const moduleCount = course.modules.length;
+
+const icons: Record<string, string> = {
+  'system-design':
+    'M4 5h6v5H4zM14 5h6v5h-6zM9 14h6v5H9zM7 10v2h5v2M17 10v2h-5',
+  patterns: 'M12 3l8 5v8l-8 5-8-5V8zM12 8v13M4 8l8 5 8-5',
+  tech: 'M5 6h14v9H5zM8 18h8M12 15v3M8 9l2 1.5L8 12M12.5 12H16',
+  dsa: 'M12 4v4M12 8L6 13M12 8l6 5M6 13v4M18 13v4M4 19h4M16 19h4',
+};
+---
+
+<a class="course-card card" href={course.path} data-accent={accent}>
+  <div class="course-card-head">
+    <span class="course-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <path d={icons[course.entry.data.icon] ?? icons['system-design']}></path>
+      </svg>
+    </span>
+    <span class="mono-stat">
+      {String(course.entry.data.order).padStart(2, '0')}
+    </span>
+  </div>
+  <h3>{title}</h3>
+  <p class="course-tagline">{tagline}</p>
+  <div class="course-card-foot">
+    <span class="mono-stat">{moduleCount} modules · {course.chapterCount} chapters</span>
+    {
+      status === 'available' ? (
+        <ProgressBar client:load prefix={course.slug} total={course.chapterCount} />
+      ) : (
+        <span class="badge stub">coming soon</span>
+      )
+    }
+  </div>
+</a>

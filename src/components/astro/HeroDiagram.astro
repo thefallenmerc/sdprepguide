@@ -1,0 +1,44 @@
+---
+/**
+ * Signature hero: a small architecture diagram drawn in the site's node
+ * language. Connector dashes flow subtly (CSS animation, reduced-motion safe).
+ */
+---
+
+<figure class="hero-diagram" aria-hidden="true">
+  <svg viewBox="0 0 560 240" fill="none">
+    <g class="hero-links" stroke="var(--line-strong)" stroke-width="1.5">
+      <path class="flow" d="M96 120h68" />
+      <path class="flow" d="M236 120h68" />
+      <path class="flow" d="M376 96l64-34" />
+      <path class="flow" d="M376 144l64 34" />
+    </g>
+    <g class="hero-nodes">
+      <g transform="translate(24 96)">
+        <rect width="72" height="48" rx="8" />
+        <text x="36" y="29">client</text>
+      </g>
+      <g transform="translate(164 96)">
+        <rect width="72" height="48" rx="8" />
+        <text x="36" y="29">lb</text>
+      </g>
+      <g transform="translate(304 96)" class="accented">
+        <rect width="72" height="48" rx="8" />
+        <text x="36" y="29">api</text>
+      </g>
+      <g transform="translate(440 38)">
+        <rect width="88" height="48" rx="8" />
+        <text x="44" y="29">cache</text>
+      </g>
+      <g transform="translate(440 154)">
+        <rect width="88" height="48" rx="8" />
+        <text x="44" y="29">db</text>
+      </g>
+    </g>
+    <g class="hero-labels">
+      <text x="130" y="106">p99 &lt; 200ms</text>
+      <text x="270" y="106">10k qps</text>
+      <text x="410" y="52">hit 80%</text>
+    </g>
+  </svg>
+</figure>

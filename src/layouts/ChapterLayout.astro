@@ -1,0 +1,140 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import Breadcrumbs from '../components/astro/Breadcrumbs.astro';
+import ModuleAccordion from '../components/astro/ModuleAccordion.astro';
+import ChapterMeta from '../components/astro/ChapterMeta.astro';
+import PrevNextNav from '../components/astro/PrevNextNav.astro';
+import Toc from '../components/astro/Toc.astro';
+import AudioPlayer from '../components/islands/AudioPlayer';
+import ProgressCheckbox from '../components/islands/ProgressCheckbox';
+import ResumeCard from '../components/islands/ResumeCard';
+import type { MarkdownHeading } from 'astro';
+import type { ChapterNode, CourseNode } from '../lib/curriculum';
+
+interface Props {
+  chapter: ChapterNode;
+  course: CourseNode;
+  prev: ChapterNode | null;
+  next: ChapterNode | null;
+  headings: MarkdownHeading[];
+  estMinutes?: number;
+  hasMermaid?: boolean;
+}
+const { chapter, course, prev, next, headings, estMinutes, hasMermaid = false } = Astro.props;
+const { title, description, status } = chapter.entry.data;
+const accent = course.entry.data.accent;
+const module = course.modules.find((m) => m.slug === chapter.moduleSlug);
+---
+
+<BaseLayout title={`${title} · sdprepguide`} description={description}>
+  <div class="chapter-shell wrap" data-accent={accent}>
+    <aside class="chapter-sidebar" aria-label="Course chapters">
+      <a class="sidebar-course-link" href={course.path}>
+        <span class="eyebrow">{course.entry.data.title}</span>
+      </a>
+      {course.modules.map((m) => <ModuleAccordion module={m} currentKey={chapter.key} compact />)}
+    </aside>
+
+    <main class="chapter-main">
+      <Breadcrumbs
+        crumbs={[
+          { label: 'Courses', href: '/courses/' },
+          { label: course.entry.data.title, href: course.path },
+          { label: module?.entry.data.title ?? chapter.moduleSlug },
+        ]}
+      />
+      <header class="chapter-header">
+        <h1>{title}</h1>
+        <p class="lede">{description}</p>
+        <ChapterMeta chapter={chapter} estMinutes={estMinutes} />
+        <div class="chapter-actions">
+          <AudioPlayer client:visible />
+          <ProgressCheckbox client:load chapterKey={chapter.key} variant="button" />
+        </div>
+      </header>
+
+      {
+        status === 'stub' && (
+          <div class="stub-notice card">
+            <span class="eyebrow">Coming soon</span>
+            <p>
+              This chapter is outlined but not yet written in full. The outline below is still a
+              useful study checklist — resources and depth land in a future update.
+            </p>
+          </div>
+        )
+      }
+
+      <article class="prose chapter-prose">
+        <slot />
+      </article>
+
+      <PrevNextNav prev={prev} next={next} />
+    </main>
+
+    <aside class="chapter-rail">
+      <Toc headings={headings} />
+    </aside>
+  </div>
+
+  <ResumeCard
+    client:load
+    record={{ courseSlug: chapter.courseSlug, path: chapter.path, title }}
+  />
+
+  {
+    hasMermaid && (
+      <script>
+        const pres = Array.from(document.querySelectorAll<HTMLElement>('pre.mermaid'));
+        if (pres.length) {
+          const sources = pres.map((p) => p.textContent ?? '');
+          let rendering = false;
+          const render = async () => {
+            if (rendering) return;
+            rendering = true;
+            try {
+              const { default: mermaid } = await import('mermaid');
+              pres.forEach((p, i) => {
+                p.removeAttribute('data-processed');
+                p.textContent = sources[i]!;
+              });
+              mermaid.initialize({
+                startOnLoad: false,
+                theme: document.documentElement.dataset.theme === 'dark' ? 'dark' : 'neutral',
+                fontFamily: "'IBM Plex Sans', sans-serif",
+              });
+              await mermaid.run({ nodes: pres });
+            } finally {
+              rendering = false;
+            }
+          };
+          render();
+          window.addEventListener('sdpg:themechange', render);
+        }
+      </script>
+    )
+  }
+
+  <script>
+    // TOC active-section highlight
+    const tocLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('.toc a'));
+    if (tocLinks.length) {
+      const byId = new Map(tocLinks.map((a) => [a.getAttribute('href')!.slice(1), a]));
+      const observer = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (entry.isIntersecting) {
+              tocLinks.forEach((a) => a.classList.remove('active'));
+              byId.get(entry.target.id)?.classList.add('active');
+            }
+          }
+        },
+        { rootMargin: '-10% 0px -80% 0px' }
+      );
+      byId.forEach((_, id) => {
+        const el = document.getElementById(id);
+        if (el) observer.observe(el);
+      });
+    }
+  </script>
+</BaseLayout>

@@ -1,0 +1,20 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import CourseCard from '../../components/astro/CourseCard.astro';
+import { getCurriculum } from '../../lib/curriculum';
+
+const curriculum = await getCurriculum();
+---
+
+<BaseLayout
+  title="Courses · sdprepguide"
+  description="All sdprepguide courses: System Design, System Design Patterns & Building Blocks, Tech Deep Dives, and DSA & DAA."
+>
+  <main class="wrap course-grid-section">
+    <span class="eyebrow">Courses</span>
+    <h1 class="section-title">Pick your track</h1>
+    <div class="course-grid">
+      {curriculum.map((course) => <CourseCard course={course} />)}
+    </div>
+  </main>
+</BaseLayout>

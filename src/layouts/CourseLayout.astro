@@ -1,0 +1,42 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import Breadcrumbs from '../components/astro/Breadcrumbs.astro';
+import ModuleAccordion from '../components/astro/ModuleAccordion.astro';
+import ProgressBar from '../components/islands/ProgressBar';
+import ResumeCard from '../components/islands/ResumeCard';
+import type { CourseNode } from '../lib/curriculum';
+
+interface Props {
+  course: CourseNode;
+}
+const { course } = Astro.props;
+const { title, tagline, description, accent } = course.entry.data;
+const completeCount = course.modules
+  .flatMap((m) => m.chapters)
+  .filter((c) => c.entry.data.status === 'complete').length;
+---
+
+<BaseLayout title={`${title} · sdprepguide`} description={description}>
+  <main data-accent={accent}>
+    <section class="course-hero">
+      <div class="wrap">
+        <Breadcrumbs crumbs={[{ label: 'Courses', href: '/courses/' }, { label: title }]} />
+        <span class="eyebrow">Course {String(course.entry.data.order).padStart(2, '0')}</span>
+        <h1>{title}</h1>
+        <p class="lede">{tagline}</p>
+        <p class="course-description">{description}</p>
+        <div class="course-hero-stats">
+          <span class="mono-stat">
+            {course.modules.length} modules · {course.chapterCount} chapters · {completeCount} written,
+            rest outlined
+          </span>
+          <ProgressBar client:load prefix={course.slug} total={course.chapterCount} showLabel />
+        </div>
+        <ResumeCard client:load courseSlug={course.slug} />
+      </div>
+    </section>
+    <section class="wrap course-modules">
+      {course.modules.map((module) => <ModuleAccordion module={module} />)}
+    </section>
+  </main>
+</BaseLayout>

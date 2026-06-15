@@ -1,0 +1,28 @@
+---
+const { pathname } = Astro.url;
+---
+
+<header class="site-header">
+  <div class="wrap site-header-row">
+    <a class="wordmark" href="/">
+      <span class="wordmark-node" aria-hidden="true"></span>
+      <span>sdprep<em>guide</em></span>
+    </a>
+    <nav aria-label="Main">
+      <a href="/courses/" aria-current={pathname.startsWith('/courses') ? 'page' : undefined}
+        >Courses</a
+      >
+    </nav>
+    <div class="site-header-tools">
+      <button id="search-open" type="button" class="search-trigger" aria-label="Search (Cmd+K)">
+        <span aria-hidden="true">⌕</span>
+        <span class="search-trigger-label">Search</span>
+        <kbd>⌘K</kbd>
+      </button>
+      <button id="theme-toggle" type="button" class="theme-toggle" aria-label="Toggle dark mode">
+        <span class="theme-glyph theme-glyph-light" aria-hidden="true">☀</span>
+        <span class="theme-glyph theme-glyph-dark" aria-hidden="true">☾</span>
+      </button>
+    </div>
+  </div>
+</header>
