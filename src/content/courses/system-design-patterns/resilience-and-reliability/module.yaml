@@ -1,0 +1,6 @@
+title: Resilience & Reliability
+description: >-
+  How systems survive failure: circuit breakers, retries with jitter, timeouts
+  and deadlines, bulkheads, graceful degradation, chaos engineering, disaster
+  recovery, and the SLO/error-budget discipline that ties it together.
+order: 8

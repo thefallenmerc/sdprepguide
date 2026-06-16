@@ -1,0 +1,6 @@
+title: Caching & Content Delivery
+description: >-
+  The highest-leverage latency tool and its sharp edges: caching strategies,
+  eviction policies, invalidation and consistency, stampede protection, and
+  how CDNs and HTTP caching actually work.
+order: 5

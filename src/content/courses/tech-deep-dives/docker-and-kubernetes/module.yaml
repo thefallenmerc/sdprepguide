@@ -1,0 +1,5 @@
+title: Docker & Kubernetes
+description: >-
+  From namespaces and cgroups to the control plane and autoscaling — container
+  internals and Kubernetes architecture, with local labs on Apple Silicon.
+order: 7

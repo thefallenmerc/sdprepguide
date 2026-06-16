@@ -1,0 +1,6 @@
+title: Concurrency Patterns
+description: >-
+  From threads and locks to lock-free algorithms: the classic coordination
+  problems (producer-consumer, readers-writers), thread pools, async/await,
+  event loops, actors, and deadlock reasoning interviewers love to probe.
+order: 12

@@ -1,0 +1,3 @@
+title: "Dynamic Programming"
+description: "From memoization to tabulation across every canonical DP family: knapsack, LCS, grids, intervals, states, bitmasks, trees."
+order: 10

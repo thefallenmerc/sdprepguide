@@ -1,0 +1,6 @@
+title: Load Balancing & Traffic Management
+description: >-
+  Moving requests to the right place and protecting services when traffic
+  spikes: L4/L7 load balancing, DNS and anycast, service discovery, gateways,
+  rate limiting, backpressure, and graceful connection handling.
+order: 6

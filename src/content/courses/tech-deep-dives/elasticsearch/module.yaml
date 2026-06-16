@@ -1,0 +1,5 @@
+title: Elasticsearch
+description: >-
+  Inverted indexes, Lucene segments, shard orchestration, and relevance scoring —
+  the search engine behind every "add full-text search" requirement.
+order: 4

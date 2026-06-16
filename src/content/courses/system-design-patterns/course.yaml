@@ -1,0 +1,12 @@
+title: System Design Patterns & Building Blocks
+tagline: Every building block interviewers probe — mastered one pattern at a time
+description: >-
+  The reusable vocabulary behind every strong system design answer: consistent
+  hashing, consensus, replication, caching, rate limiting, CQRS, event
+  sourcing, and the storage engines underneath — plus the GoF patterns that
+  power LLD rounds. Each chapter drills how a building block works, where it
+  breaks, and exactly how interviewers push on it.
+order: 2
+icon: patterns
+accent: teal
+status: available

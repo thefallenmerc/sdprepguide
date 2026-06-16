@@ -1,0 +1,5 @@
+title: Observability Stack
+description: >-
+  Prometheus, Grafana, and distributed tracing — the metrics/alerts/traces
+  toolchain that turns "how do you know it's slow?" into a concrete answer.
+order: 9

@@ -1,0 +1,6 @@
+title: Probabilistic & Specialized Structures
+description: >-
+  Space-efficient structures that trade exactness for scale: Bloom filters,
+  HyperLogLog, Count-Min Sketch, skip lists, geohashing and quadtrees, and
+  Merkle trees as used in git and Dynamo-style systems.
+order: 9

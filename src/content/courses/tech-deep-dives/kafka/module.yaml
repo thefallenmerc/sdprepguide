@@ -1,0 +1,5 @@
+title: Kafka
+description: >-
+  How Kafka actually works — brokers, partitions, replication, delivery
+  guarantees — plus labs that run a real cluster on your Mac.
+order: 1

@@ -1,0 +1,5 @@
+title: Redis
+description: >-
+  Single-threaded speed, persistence trade-offs, and the caching/locking/rate-limit
+  patterns Redis powers in nearly every system design answer.
+order: 2

@@ -1,0 +1,6 @@
+title: Storage Engines & Data
+description: >-
+  What actually happens under the database API: B-trees vs LSM-trees, WALs,
+  indexes, MVCC and isolation levels, OLAP and time-series storage, schema
+  evolution, and choosing the right store for the workload.
+order: 4

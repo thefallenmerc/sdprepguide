@@ -1,0 +1,6 @@
+title: Architecture Patterns
+description: >-
+  The macro-level shapes of systems: monolith vs microservices, service mesh
+  and sidecars, cells, serverless, strangler-fig migrations, BFFs, hexagonal
+  architecture, and multi-tenancy models.
+order: 10

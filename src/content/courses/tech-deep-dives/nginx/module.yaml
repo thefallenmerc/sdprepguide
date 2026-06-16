@@ -1,0 +1,5 @@
+title: Nginx
+description: >-
+  The event-driven edge: worker architecture, reverse proxying, load balancing,
+  and caching — plus a local load-balancer lab.
+order: 8

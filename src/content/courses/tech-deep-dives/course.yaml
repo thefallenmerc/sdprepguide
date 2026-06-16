@@ -1,0 +1,12 @@
+title: Tech Deep Dives
+tagline: Know the tech you name-drop
+description: >-
+  Architecture internals and hands-on macOS labs for the technologies every
+  system design answer name-drops: Kafka, Redis, Postgres, Elasticsearch,
+  Cassandra, RabbitMQ, Docker & Kubernetes, Nginx, the observability stack,
+  and coordination/RPC infrastructure — so you can defend every box on your
+  diagram.
+order: 3
+icon: tech
+accent: amber
+status: available

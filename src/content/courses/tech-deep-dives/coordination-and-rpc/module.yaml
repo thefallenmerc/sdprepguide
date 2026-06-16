@@ -1,0 +1,5 @@
+title: Coordination & RPC
+description: >-
+  The glue layer: etcd and ZooKeeper for consensus-backed coordination, and
+  gRPC for fast typed service-to-service communication.
+order: 10

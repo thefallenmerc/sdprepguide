@@ -1,0 +1,5 @@
+title: RabbitMQ
+description: >-
+  The AMQP smart broker: exchanges, bindings, quorum queues, and the honest
+  answer to "RabbitMQ or Kafka?"
+order: 6

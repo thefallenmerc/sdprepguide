@@ -1,0 +1,12 @@
+title: System Design
+tagline: Think in trade-offs, answer like a staff engineer
+description: >-
+  A complete system design interview curriculum: requirements gathering,
+  capacity math, API and data modeling, high-level architectures, and
+  staff-level deep dives across 50+ real interview problems — from URL
+  shorteners to stock exchanges, multi-region active-active, and cost-aware
+  architecture.
+order: 1
+icon: system-design
+accent: indigo
+status: available

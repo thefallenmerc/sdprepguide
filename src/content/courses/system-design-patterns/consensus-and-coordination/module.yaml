@@ -1,0 +1,6 @@
+title: Consensus & Coordination
+description: >-
+  Getting machines to agree: leader election, Raft and Paxos, coordination
+  services, distributed locks, distributed transactions, sagas, and the
+  idempotency and exactly-once machinery that makes them safe.
+order: 3

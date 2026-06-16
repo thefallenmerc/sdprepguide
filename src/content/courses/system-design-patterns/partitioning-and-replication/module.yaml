@@ -1,0 +1,6 @@
+title: Partitioning & Replication
+description: >-
+  How data spreads across machines and stays alive when they die: sharding,
+  consistent hashing, replication topologies, quorums, anti-entropy, and the
+  conflict-resolution machinery behind Dynamo-style stores.
+order: 2

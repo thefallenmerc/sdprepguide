@@ -1,0 +1,5 @@
+title: Cassandra
+description: >-
+  The canonical AP wide-column store: ring topology, tunable consistency,
+  LSM storage, and the query-first modeling discipline it demands.
+order: 5

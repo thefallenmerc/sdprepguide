@@ -1,0 +1,11 @@
+title: DSA & DAA
+tagline: Patterns over problems — coding rounds, decoded
+description: >-
+  A patterns-first path through data structures and algorithms, paired with the
+  design-and-analysis depth (recurrences, amortized costs, greedy proofs,
+  NP-hardness) that senior-level coding rounds actually probe. Every module maps
+  a pattern family to the LeetCode-style problems interviewers pull from.
+order: 4
+icon: dsa
+accent: rose
+status: available

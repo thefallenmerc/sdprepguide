@@ -1,0 +1,6 @@
+title: Distributed Systems Fundamentals
+description: >-
+  The theory every senior answer leans on: CAP and PACELC, consistency models,
+  latency intuition, clocks and ordering, and how distributed systems detect
+  and survive failure.
+order: 1

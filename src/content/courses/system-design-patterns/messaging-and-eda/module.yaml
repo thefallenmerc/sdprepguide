@@ -1,0 +1,6 @@
+title: Messaging & Event-Driven Architecture
+description: >-
+  Queues, streams, and the event-driven toolkit: delivery semantics, ordering,
+  dead letter queues, event sourcing, CQRS, CDC, and fan-out patterns — the
+  backbone of every asynchronous design answer.
+order: 7
