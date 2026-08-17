@@ -12,12 +12,12 @@ machine-validated by `npm run check:links`, so authored chapters can't drift).
 - All 57 System Design chapters are deep-authored and template-validated,
   with cross-links into the patterns course.
 
-## Phase 3 — System Design Patterns & Building Blocks
+## Phase 3 — System Design Patterns & Building Blocks (done)
 
-- Deep-author all pattern chapters; every pattern links back to the design
-  problems that exercise it.
-- LLD problems get full worked class designs (mermaid `classDiagram`) and
-  language-agnostic pseudocode.
+- All 112 pattern chapters deep-authored and template-validated, each
+  linking back to the design problems that exercise it.
+- LLD problems ship full worked class designs (mermaid `classDiagram`) and
+  language-agnostic pseudocode; the GoF module covers all 23 patterns.
 
 ## Phase 4 — Tech Deep Dives
 
