@@ -104,6 +104,21 @@ const module = course.modules.find((m) => m.slug === chapter.moduleSlug);
                 fontFamily: "'IBM Plex Sans', sans-serif",
               });
               await mermaid.run({ nodes: pres });
+              // mark each rendered figure as an expandable target
+              pres.forEach((p) => {
+                const fig = p.closest('.mermaid-figure');
+                if (fig && !fig.querySelector('.mermaid-expand')) {
+                  fig.classList.add('is-rendered');
+                  fig.setAttribute('tabindex', '0');
+                  fig.setAttribute('role', 'button');
+                  fig.setAttribute('aria-label', 'Expand diagram to full screen');
+                  const badge = document.createElement('span');
+                  badge.className = 'mermaid-expand';
+                  badge.setAttribute('aria-hidden', 'true');
+                  badge.textContent = '⤢ Expand';
+                  fig.appendChild(badge);
+                }
+              });
             } finally {
               rendering = false;
             }
@@ -111,6 +126,168 @@ const module = course.modules.find((m) => m.slug === chapter.moduleSlug);
           render();
           window.addEventListener('sdpg:themechange', render);
         }
+      </script>
+    )
+  }
+
+  {
+    hasMermaid && (
+      <script>
+        // Fullscreen diagram lightbox: click a rendered mermaid figure to view it
+        // large, with cursor-centred wheel zoom and drag-to-pan (Figma-style).
+        (() => {
+          const MIN = 0.2;
+          const MAX = 16;
+          let overlay: HTMLElement,
+            stage: HTMLElement,
+            canvas: HTMLElement,
+            zoomLabel: HTMLElement;
+          let scale = 1,
+            tx = 0,
+            ty = 0;
+          let dragging = false,
+            px = 0,
+            py = 0;
+
+          const apply = () => {
+            canvas.style.transform = `translate(${tx}px, ${ty}px) scale(${scale})`;
+            zoomLabel.textContent = `${Math.round(scale * 100)}%`;
+          };
+
+          const zoomAt = (clientX: number, clientY: number, factor: number) => {
+            const rect = stage.getBoundingClientRect();
+            const cx = clientX - rect.left - rect.width / 2;
+            const cy = clientY - rect.top - rect.height / 2;
+            const next = Math.min(MAX, Math.max(MIN, scale * factor));
+            const ratio = next / scale;
+            tx = cx - (cx - tx) * ratio;
+            ty = cy - (cy - ty) * ratio;
+            scale = next;
+            apply();
+          };
+
+          const build = () => {
+            overlay = document.createElement('div');
+            overlay.className = 'mermaid-lightbox';
+            overlay.setAttribute('role', 'dialog');
+            overlay.setAttribute('aria-modal', 'true');
+            overlay.hidden = true;
+            overlay.innerHTML = `
+              <div class="mlb-backdrop" data-close></div>
+              <div class="mlb-stage"><div class="mlb-canvas"></div></div>
+              <div class="mlb-hint">Scroll to zoom · drag to pan · Esc to close</div>
+              <button class="mlb-close" data-close aria-label="Close">✕</button>
+              <div class="mlb-controls">
+                <button class="mlb-btn" data-act="out" aria-label="Zoom out">−</button>
+                <span class="mlb-zoom">100%</span>
+                <button class="mlb-btn" data-act="in" aria-label="Zoom in">+</button>
+                <button class="mlb-btn" data-act="reset" aria-label="Reset view">Reset</button>
+              </div>`;
+            document.body.appendChild(overlay);
+            stage = overlay.querySelector('.mlb-stage') as HTMLElement;
+            canvas = overlay.querySelector('.mlb-canvas') as HTMLElement;
+            zoomLabel = overlay.querySelector('.mlb-zoom') as HTMLElement;
+
+            overlay.addEventListener('click', (e) => {
+              const t = e.target as HTMLElement;
+              if (t.hasAttribute('data-close')) return close();
+              const act = t.getAttribute('data-act');
+              if (act === 'in') zoomAt(innerWidth / 2, innerHeight / 2, 1.25);
+              else if (act === 'out') zoomAt(innerWidth / 2, innerHeight / 2, 0.8);
+              else if (act === 'reset') fit();
+            });
+
+            stage.addEventListener(
+              'wheel',
+              (e) => {
+                e.preventDefault();
+                zoomAt(e.clientX, e.clientY, e.deltaY < 0 ? 1.12 : 1 / 1.12);
+              },
+              { passive: false }
+            );
+            stage.addEventListener('pointerdown', (e) => {
+              dragging = true;
+              px = e.clientX;
+              py = e.clientY;
+              stage.classList.add('is-panning');
+              stage.setPointerCapture(e.pointerId);
+            });
+            stage.addEventListener('pointermove', (e) => {
+              if (!dragging) return;
+              tx += e.clientX - px;
+              ty += e.clientY - py;
+              px = e.clientX;
+              py = e.clientY;
+              apply();
+            });
+            const endPan = () => {
+              dragging = false;
+              stage.classList.remove('is-panning');
+            };
+            stage.addEventListener('pointerup', endPan);
+            stage.addEventListener('pointercancel', endPan);
+          };
+
+          const fit = () => {
+            const svg = canvas.querySelector('svg');
+            if (!svg) return;
+            const vb = svg.viewBox.baseVal;
+            const w = vb && vb.width ? vb.width : svg.getBoundingClientRect().width;
+            const h = vb && vb.height ? vb.height : svg.getBoundingClientRect().height;
+            // include the 1.5rem svg padding roughly, then fit within 90% viewport
+            const fitScale = Math.min((innerWidth * 0.9) / w, (innerHeight * 0.85) / h);
+            scale = Math.min(MAX, Math.max(MIN, fitScale));
+            tx = 0;
+            ty = 0;
+            apply();
+          };
+
+          const open = (fig: HTMLElement) => {
+            if (!overlay) build();
+            const svg = fig.querySelector('svg');
+            if (!svg) return;
+            const clone = svg.cloneNode(true) as SVGElement;
+            // strip mermaid's max-width cap so it can scale up freely
+            clone.style.maxWidth = 'none';
+            const vb = (svg as unknown as SVGSVGElement).viewBox.baseVal;
+            if (vb && vb.width) {
+              clone.setAttribute('width', String(vb.width));
+              clone.setAttribute('height', String(vb.height));
+            }
+            canvas.replaceChildren(clone);
+            overlay.hidden = false;
+            document.documentElement.style.overflow = 'hidden';
+            document.body.style.overflow = 'hidden';
+            fit();
+          };
+
+          const close = () => {
+            overlay.hidden = true;
+            document.documentElement.style.overflow = '';
+            document.body.style.overflow = '';
+          };
+
+          const activate = (e: Event) => {
+            const fig = (e.target as HTMLElement).closest(
+              '.mermaid-figure.is-rendered'
+            ) as HTMLElement | null;
+            if (fig) {
+              e.preventDefault();
+              open(fig);
+            }
+          };
+
+          document.addEventListener('click', activate);
+          document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && overlay && !overlay.hidden) close();
+            if (
+              (e.key === 'Enter' || e.key === ' ') &&
+              (e.target as HTMLElement).classList?.contains('mermaid-figure')
+            ) {
+              activate(e);
+            }
+          });
+        })();
       </script>
     )
   }

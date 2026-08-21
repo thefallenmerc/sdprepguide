@@ -358,6 +358,7 @@ code, pre, kbd {
 
 /* mermaid figures */
 .mermaid-figure {
+  position: relative;
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
@@ -381,3 +382,137 @@ code, pre, kbd {
   opacity: 0.55;
 }
 .mermaid-figure svg { max-width: 100%; height: auto; }
+
+/* once rendered, the figure becomes a click-to-expand target */
+.mermaid-figure.is-rendered {
+  cursor: zoom-in;
+}
+.mermaid-figure .mermaid-expand {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.25rem 0.5rem;
+  font: 500 0.72rem/1 var(--font-body);
+  color: var(--muted);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow);
+  opacity: 0;
+  transform: translateY(-2px);
+  transition: opacity 0.15s ease, transform 0.15s ease;
+  pointer-events: none;
+}
+.mermaid-figure.is-rendered:hover .mermaid-expand,
+.mermaid-figure.is-rendered:focus-visible .mermaid-expand {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* fullscreen lightbox */
+.mermaid-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.mermaid-lightbox[hidden] { display: none; }
+.mermaid-lightbox .mlb-backdrop {
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--bg) 55%, transparent);
+  backdrop-filter: blur(10px) saturate(1.1);
+  -webkit-backdrop-filter: blur(10px) saturate(1.1);
+  animation: mlb-fade 0.18s ease;
+}
+.mermaid-lightbox .mlb-stage {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  touch-action: none;
+  cursor: grab;
+}
+.mermaid-lightbox .mlb-stage.is-panning { cursor: grabbing; }
+.mermaid-lightbox .mlb-canvas {
+  transform-origin: center center;
+  will-change: transform;
+  filter: drop-shadow(0 12px 40px rgba(8, 14, 30, 0.28));
+}
+.mermaid-lightbox .mlb-canvas svg {
+  display: block;
+  max-width: none;
+  height: auto;
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+}
+.mermaid-lightbox .mlb-controls {
+  position: absolute;
+  bottom: 1.25rem;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  box-shadow: var(--shadow);
+}
+.mermaid-lightbox .mlb-btn {
+  min-width: 2rem;
+  height: 2rem;
+  padding: 0 0.6rem;
+  font: 500 0.85rem/1 var(--font-body);
+  color: var(--text);
+  background: transparent;
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.mermaid-lightbox .mlb-btn:hover { background: var(--surface-2); }
+.mermaid-lightbox .mlb-zoom {
+  min-width: 3.2rem;
+  text-align: center;
+  font: 500 0.75rem/1 var(--font-mono);
+  color: var(--muted);
+  cursor: default;
+}
+.mermaid-lightbox .mlb-close {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  width: 2.4rem;
+  height: 2.4rem;
+  font-size: 1rem;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  box-shadow: var(--shadow);
+  cursor: pointer;
+}
+.mermaid-lightbox .mlb-close:hover { background: var(--surface-2); }
+.mermaid-lightbox .mlb-hint {
+  position: absolute;
+  top: 1.1rem;
+  left: 1.2rem;
+  font: 500 0.72rem/1.3 var(--font-body);
+  color: var(--muted);
+  background: color-mix(in srgb, var(--surface) 80%, transparent);
+  padding: 0.35rem 0.6rem;
+  border-radius: var(--radius-sm);
+}
+@keyframes mlb-fade { from { opacity: 0; } to { opacity: 1; } }
+@media (max-width: 640px) {
+  .mermaid-lightbox .mlb-hint { display: none; }
+}
