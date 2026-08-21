@@ -104,10 +104,29 @@ const module = course.modules.find((m) => m.slug === chapter.moduleSlug);
                 fontFamily: "'IBM Plex Sans', sans-serif",
               });
               await mermaid.run({ nodes: pres });
-              // mark each rendered figure as an expandable target
               pres.forEach((p) => {
                 const fig = p.closest('.mermaid-figure');
-                if (fig && !fig.querySelector('.mermaid-expand')) {
+                if (!fig) return;
+                // size the SVG: landscape fills the column width; a portrait
+                // diagram keeps its aspect and grows by height instead.
+                const svg = fig.querySelector('svg');
+                if (svg) {
+                  const vb = svg.viewBox && svg.viewBox.baseVal;
+                  if (vb && vb.width && vb.height > vb.width * 1.15) {
+                    // portrait: render at natural width (never upscaled to fill
+                    // the column) so height stays natural; centred, height auto
+                    svg.style.maxWidth = Math.round(vb.width) + 'px';
+                    svg.style.width = '100%';
+                    svg.style.height = 'auto';
+                  } else {
+                    // landscape: fill the column width
+                    svg.style.maxWidth = 'none';
+                    svg.style.width = '100%';
+                    svg.style.height = 'auto';
+                  }
+                }
+                // mark the figure as an expandable target
+                if (!fig.querySelector('.mermaid-expand')) {
                   fig.classList.add('is-rendered');
                   fig.setAttribute('tabindex', '0');
                   fig.setAttribute('role', 'button');

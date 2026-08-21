@@ -369,6 +369,7 @@ code, pre, kbd {
   place-items: center;
 }
 .mermaid-figure pre.mermaid {
+  width: 100%;
   background: none !important;
   border: 0;
   padding: 0;
@@ -376,12 +377,14 @@ code, pre, kbd {
   font-family: var(--font-mono);
   font-size: 0.78rem;
   color: var(--faint);
+  text-align: center;
 }
 .mermaid-figure pre.mermaid:not([data-processed]) {
   /* skeleton while the client renderer loads */
   opacity: 0.55;
 }
-.mermaid-figure svg { max-width: 100%; height: auto; }
+/* landscape diagrams fill the column; portrait ones are centred (sized by JS) */
+.mermaid-figure svg { display: block; margin: 0 auto; max-width: 100%; height: auto; }
 
 /* once rendered, the figure becomes a click-to-expand target */
 .mermaid-figure.is-rendered {
