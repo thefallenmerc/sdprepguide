@@ -24,10 +24,11 @@ machine-validated by `npm run check:links`, so authored chapters can't drift).
 - Deep-author internals + hands-on labs; verify every Mac (Apple Silicon)
   setup command on a real machine before publishing.
 
-## Phase 5 — DSA & DAA
+## Phase 5 — DSA & DAA (done)
 
-- Deep-author pattern chapters with worked problems, complexity ladders, and
-  language-agnostic templates.
+- All 62 DSA/DAA chapters deep-authored and template-validated: worked problems,
+  complexity ladders, and language-agnostic pseudocode, with cross-links across
+  the module graph.
 
 ## Platform upgrades (any phase)
 
