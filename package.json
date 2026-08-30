@@ -28,5 +28,8 @@
     "preact": "^10.25.0",
     "typescript": "^5.7.0",
     "unist-util-visit": "^5.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.4.0"
   }
 }

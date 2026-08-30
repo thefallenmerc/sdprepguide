@@ -36,6 +36,9 @@ Connect the repo in the Cloudflare dashboard with:
 | Output directory | `dist`          |
 | Env var          | `NODE_VERSION=22` |
 
+Regenerate `package-lock.json` with Node 22 (`nvm use`) before pushing.
+If a Cloudflare build still fails on `npm ci`, clear **Dependencies** + **Build output** caches and retry.
+
 The site is fully static (no functions). `trailingSlash: 'always'` matches how
 Cloudflare serves `foo/index.html`, so keep internal links in the
 `/path/to/page/` form.
