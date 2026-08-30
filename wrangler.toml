@@ -1,0 +1,8 @@
+# Cloudflare Workers static assets (used by dashboard `npx wrangler deploy`)
+name = "sdprepguide"
+compatibility_date = "2025-08-01"
+
+[assets]
+directory = "./dist"
+html_handling = "force-trailing-slash"
+not_found_handling = "404-page"
