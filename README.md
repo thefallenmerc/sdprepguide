@@ -24,6 +24,7 @@ npm run dev        # http://localhost:4321 (search is unavailable in dev — see
 npm run build      # astro check + astro build + pagefind index
 npm run preview    # serve dist/ — search works here
 npm run check:links  # validate internal links, page coverage, template headings
+python3 -m unittest discover -s tests -p '*_test.py'  # DSA example oracles
 ```
 
 ## Deploy — Cloudflare Pages
@@ -79,3 +80,5 @@ Key invariants:
   gracefully under `astro dev`.
 
 See [`docs/roadmap.md`](docs/roadmap.md) for the phased content plan.
+
+The [DSA & DAA content review](docs/dsa-daa-content-review.md) records the coverage audit, corrections, additions, and remaining limits.

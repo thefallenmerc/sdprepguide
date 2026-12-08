@@ -152,3 +152,14 @@ Labels: `Interview tip`, `Pitfall`, `Deep dive`, `Note`.
 - Short paragraphs, tables for comparisons, code blocks for APIs/schemas.
 - Internal links use absolute paths with trailing slash:
   `/courses/system-design-patterns/partitioning-replication/consistent-hashing/`.
+
+## DSA & DAA exercises
+
+For new DSA/DAA lessons, include the input contract, an invariant or correctness
+argument, time and auxiliary-space bounds with assumptions, and concrete
+exercises with expected answers or solution sketches. Keep executable examples
+in `python` fences and pseudocode in `text` fences. Add boundary cases (empty
+inputs where allowed, duplicates, unreachable results, and sign constraints).
+Use `python3 -m unittest discover -s tests -p '*_test.py'` to check the published
+examples currently covered by the small-input oracle suite. This is separate
+from the site build and is not an exhaustive test of every existing chapter.

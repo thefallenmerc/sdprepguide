@@ -56,6 +56,7 @@ The subtle part is *when* to update the answer. For **longest-valid** problems y
 **Minimum Window Substring** (LC 76): find the shortest window of `s` containing all chars of `t` with multiplicity. Keep `need` (counts required) and a `have`/`formed` counter of how many distinct required chars are currently satisfied.
 
 ```text
+if not t: return ""                     # empty target has an empty answer
 need = counts(t); required = len(need); formed = 0
 window = {}
 left = 0
@@ -69,7 +70,7 @@ for right in range(n):
         left += 1
 ```
 
-`formed == required` is the validity test in O(1). Each index enters and leaves the window once → O(n) (times alphabet for the map ops, effectively constant).
+`formed == required` is the validity test in O(1). Each source index enters and leaves the window at most once. With expected O(1) hash-map operations, time is O(len(s) + len(t)); building `need` also counts. Space is O(number of distinct characters stored). A fixed-alphabet array gives deterministic constant-time updates.
 
 ```mermaid
 flowchart LR
@@ -117,7 +118,7 @@ This chapter is the direct sibling of [two-pointers](/courses/dsa-daa/arrays-and
 The shrink rule assumes that removing left elements moves the aggregate monotonically toward validity. Negatives break that — a longer window can have a *smaller* sum — so "shrink while too big" is unsound. Prefix sum + hash map handles it in O(n) regardless of sign.
 
 **"Your window uses a hash map — can it degrade to O(nk), and does it matter here?"**
-Only if you recompute the map's aggregate from scratch each step. Maintaining an incremental counter keeps each step O(1) amortized, so it stays O(n). Map operations add a constant factor bounded by alphabet size, not the window length.
+Yes. Re-scanning up to k map entries per step costs O(nk); adversarial hash collisions can also degrade lookup time. Incremental counters avoid re-scans, giving expected O(n) processing with expected O(1) hash operations. For a fixed alphabet, arrays provide deterministic O(1) updates.
 
 **"Explain the non-shrinking window in Character Replacement — why is a stale `maxFreq` fine?"**
 You only ever want the largest valid window seen. The window shrinks by one whenever `len − maxFreq > k` and never re-expands below its best, so even if `maxFreq` isn't recomputed downward, the recorded answer (the max window length) is still correct.

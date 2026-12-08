@@ -24,6 +24,11 @@ Here is the thing nobody tells you before a senior loop: **the problems barely c
 
 ## How It Works
 
+### How to use this course
+
+Start with complexity, [correctness proofs](/courses/dsa-daa/analysis-and-design/correctness-invariants-and-induction/), and [sorting foundations](/courses/dsa-daa/arrays-and-strings/sorting-partitioning-and-selection/). Then study the data-structure modules and work the corresponding pair in the [practice ladder](/courses/dsa-daa/interview-execution/practice-ladder-and-mastery-checks/). Return to the [DAA exercise lab](/courses/dsa-daa/analysis-and-design/daa-exercise-lab/) for recurrences, amortization, reductions, and bounds. Advanced graph and exponential-search chapters assume the traversal and subset foundations.
+
+
 ### The evaluation axes, and where seniors are expected to over-index
 
 Most rubrics score four things: **problem solving, coding, communication, verification.** Juniors are forgiven weak communication if the code is right. Seniors are *not* — a technically correct solution with poor trade-off reasoning is a common senior reject. The reweighting is the whole story: shift effort from "get to optimal fastest" toward "make my thinking legible and my choices defensible."
@@ -68,7 +73,7 @@ flowchart TD
 
 The senior-specific moment is almost always the **follow-up ladder** — the interviewer takes your working solution and escalates:
 
-- **"What if it streams?"** — you can't see all the input at once. Now a full sort is off the table; you need an online algorithm or a bounded structure ([two-heaps](/courses/dsa-daa/heaps-and-greedy/two-heaps/) for a running median, a fixed-size window for top-k).
+- **"What if it streams?"** — you can't see all the input at once. Now a full sort is off the table; you need an online algorithm or a bounded structure ([two-heaps](/courses/dsa-daa/heaps-and-greedy/two-heaps/) for a running median, a fixed-size heap for top-k).
 - **"What if it doesn't fit in memory?"** — external sort, sampling, or a sketch (Count-Min, HyperLogLog). The right answer names the technique and its accuracy trade-off.
 - **"What if it's concurrent / multi-threaded?"** — where's the shared state, what's the locking granularity, is there a lock-free option.
 - **"What if the input is adversarial?"** — hash-DoS on a naive hash map, quicksort's O(n²) pivot attack, and the mitigations (randomized pivot, treeified buckets).

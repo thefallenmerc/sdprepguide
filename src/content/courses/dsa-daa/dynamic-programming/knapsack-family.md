@@ -147,7 +147,7 @@ So the answer is *the number of subsets summing to `(target + total) / 2`* — a
 
 **Bounded knapsack** (each item available `k[i]` times) is handled by **binary splitting**: represent `k` copies as items of size `1, 2, 4, …` so any count `0..k` is reachable, turning it back into 0/1 knapsack in O(nW log k).
 
-The recursive/backtracking cousins of these — building subsets element-by-element — live in [backtracking](/courses/dsa-daa/backtracking/) (e.g., Combination Sum); knapsack DP is what you reach for when you only need a count or an optimum, not the actual subsets.
+The recursive/backtracking cousins of these — building subsets element-by-element — live in [backtracking](/courses/dsa-daa/#backtracking) (e.g., Combination Sum); knapsack DP is what you reach for when you only need a count or an optimum, not the actual subsets.
 
 ## Where It Shows Up in Interviews
 

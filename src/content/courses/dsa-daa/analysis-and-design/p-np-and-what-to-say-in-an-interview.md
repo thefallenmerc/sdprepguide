@@ -11,7 +11,7 @@ companies: [Google, Meta, Amazon, Microsoft, Airbnb]
 
 ## What & Why
 
-You do not need to prove theorems in a coding interview, but you do need to *recognize intractability* and react to it like a senior engineer instead of grinding on a problem that has no efficient solution. The failure mode is twofold: candidates who don't recognize an NP-hard problem burn the whole round searching for a polynomial algorithm that doesn't exist, and candidates who over-claim ("this is NP-complete, so it's impossible") give up when the constraints actually make an exact solution trivial. This chapter gives you *just enough* theory to never misuse the words and to say the right professional thing when a problem is genuinely hard.
+You do not need to prove theorems in a coding interview, but you do need to *recognize intractability* and react to it like a senior engineer instead of grinding on a problem that has no efficient solution. The failure mode is twofold: candidates who don't recognize an NP-hard problem burn the whole round searching for a polynomial algorithm that is not known, and candidates who over-claim ("this is NP-complete, so it's impossible") give up when the constraints actually make an exact solution trivial. This chapter gives you *just enough* theory to never misuse the words and to say the right professional thing when a problem is genuinely hard.
 
 Precise definitions, because the loose ones are red flags:
 
@@ -50,24 +50,26 @@ You will not be asked to build a reduction. You *should* be able to say "this sm
 
 The most useful thing to memorize is that superficially similar problems fall on opposite sides of the tractability line:
 
-| Tractable (P) | Intractable (NP-complete) | What flipped |
+| Tractable problem | NP-complete decision variant | What flipped |
 |---------------|---------------------------|--------------|
 | **Euler path** (visit every *edge* once) | **Hamiltonian path** (visit every *vertex* once) | edges vs vertices |
 | **2-coloring** (bipartite check, BFS) | **3-coloring** | 2 vs 3 colors |
-| **Shortest path** (Dijkstra/BFS) | **Longest simple path** | min vs max, cycles |
+| **Shortest path** (appropriate weight assumptions) | **Simple path of at least k edges** | min vs max, cycles |
 | **2-SAT** (implication graph, SCC) | **3-SAT** | clause width |
-| **Minimum spanning tree** | **Traveling salesman** | tree vs tour |
+| **Minimum spanning tree** | **Traveling salesman with a cost bound** | tree vs tour |
 
-Euler path has a clean degree condition and a linear algorithm; Hamiltonian path has neither. Recognizing which side you're on is the whole game. See [bipartite-checking-and-coloring](/courses/dsa-daa/graphs/bipartite-checking-and-coloring/) for why 2-coloring is easy and [shortest-paths](/courses/dsa-daa/graphs/shortest-paths/) for the min-path algorithms.
+Euler path has degree and connectivity conditions and a linear algorithm; Hamiltonian path has neither. Recognizing which side you're on is the whole game. See [bipartite-checking-and-coloring](/courses/dsa-daa/graphs/bipartite-checking-and-coloring/) for why 2-coloring is easy and [shortest-paths](/courses/dsa-daa/graphs/shortest-paths/) for the min-path algorithms.
 
 ## Variations & Alternatives
 
-When a problem is NP-hard, "no polynomial algorithm" does **not** mean "give up." The senior move is to pick a coping strategy and name the trade-off:
+See [Approximation & Branch-and-Bound](/courses/dsa-daa/analysis-and-design/approximation-and-branch-and-bound/) for a worked guarantee and a safe-pruning example, and [Meet in the Middle](/courses/dsa-daa/advanced-topics/meet-in-the-middle/) for moderate-size exact subset search.
+
+When a problem is NP-hard, "no known polynomial algorithm" does **not** mean "give up." The senior move is to pick a coping strategy and name the trade-off:
 
 - **Small-n exact search.** If n ≤ ~20, exponential is fine. **Travelling Salesman** at n=15 is a [bitmask DP](/courses/dsa-daa/dynamic-programming/bitmask-dp/): `dp[mask][i]` = cheapest path visiting `mask` ending at `i`, in O(2ⁿ·n²). Exponential, but concrete and correct at that size.
 - **Pseudo-polynomial DP.** 0/1 **Knapsack** runs in O(nW). That's polynomial in the *value* W but exponential in the number of *bits* of W — which is why it doesn't contradict NP-completeness. Great when W is small; useless when W is a 64-bit number.
 - **Approximation with a guarantee.** Metric TSP has a 2-approximation (double the MST) and a 1.5-approximation (Christofides). Vertex Cover has a simple 2-approximation. You concede optimality for a *bounded* factor.
-- **Heuristics without a guarantee.** Greedy, local search, simulated annealing, ILP solvers — fast in practice, no worst-case promise. This is what most production systems actually ship.
+- **Heuristics and exact solvers.** Greedy, local search, and simulated annealing generally lack an optimality guarantee. ILP solvers can prove optimality using exact search and bounds, but may take exponential time; a time-limited run may return an incumbent and an optimality gap. This is what most production systems actually ship.
 
 > **Note:** "Pseudo-polynomial" is the phrase that impresses interviewers on Knapsack. The DP is O(nW); because W's *encoding* is log W bits, the runtime is exponential in input size. That reconciles the fast DP with the problem's NP-completeness — say it explicitly.
 
@@ -80,7 +82,7 @@ When a problem is NP-hard, "no polynomial algorithm" does **not** mean "give up.
 - **Word Break II / Partition problems**: exponential *output* size means no polynomial algorithm can list all solutions — a subtle intractability worth naming.
 - **Optimal task assignment** ("assign n jobs to n workers minimizing total... with constraints"): recognize when it collapses to a polynomial matching (Hungarian algorithm) versus a genuinely NP-hard variant.
 
-The interview signal is not solving an NP-complete problem in polynomial time — that's impossible. It's *recognizing* it, stating the coping strategy, and matching the strategy to the constraints given.
+A general polynomial-time algorithm for an NP-complete problem would prove P = NP; no such algorithm is currently known. It's *recognizing* it, stating the coping strategy, and matching the strategy to the constraints given.
 
 ## Trade-offs & Failure Modes
 
@@ -102,7 +104,7 @@ NP-complete = in NP (a solution is polynomial-time verifiable) *and* NP-hard (ev
 Because O(nW) is *pseudo*-polynomial: W is encoded in log W bits, so the runtime is exponential in the input's bit-length. A truly polynomial algorithm must be polynomial in the number of input bits, which O(nW) is not when W is large.
 
 **"How do you tell if a new problem is likely NP-hard?"**
-Look for combinatorial choice with no exploitable structure: subset selection, permutation/ordering, or coloring/partitioning where a locally good choice doesn't compose. If it reduces in your head to Subset Sum, TSP, or graph coloring, treat it as NP-hard and switch strategies.
+Look for combinatorial choice with no exploitable structure: subset selection, permutation/ordering, or coloring/partitioning where a locally good choice doesn't compose. Similarity is a clue, not a proof. To prove the new problem B is NP-hard, reduce a known NP-hard problem A **to B**, preserving yes/no answers in polynomial time. Reducing B to a hard problem only gives a way to solve B; it does not prove B hard. First check whether restrictions make B tractable.
 
 **"Shortest path is easy but longest path is NP-hard — why?"**
 Shortest path has optimal substructure Dijkstra exploits, and negative-free graphs let greedy relaxation work. Longest *simple* path forbids revisiting vertices, which destroys that substructure — you'd essentially have to try all vertex orderings, which is Hamiltonian-path-hard.

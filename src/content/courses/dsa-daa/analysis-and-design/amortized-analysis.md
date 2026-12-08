@@ -27,33 +27,35 @@ There are three methods, and they prove the same bounds through different bookke
 
 ### The canonical example: dynamic array doubling
 
-A dynamic array (`std::vector`, Python `list`, Java `ArrayList`, Go slice) starts with a small capacity. On append, if there's room, it writes in O(1). If full, it allocates a buffer of **double** the size, copies all n elements over (O(n)), then writes. Question: what does a sequence of n appends cost?
+Consider a model dynamic array that starts with capacity 1. Actual library growth factors vary. On append, if there's room, it writes in O(1). If full, it allocates a buffer of **double** the size, copies all n elements over (O(n)), then writes. Question: what does a sequence of n appends cost?
 
 **Aggregate method.** Starting from capacity 1, the resizes happen at sizes 1, 2, 4, 8, ..., up to n. The copy cost of all resizes is:
 
 ```
-1 + 2 + 4 + ... + n  <  2n
+1 + 2 + 4 + ... + 2^floor(log2(n-1)) < 2n   # n > 1
 ```
 
-(A geometric series with ratio 2 sums to less than twice its last term.) Add the n cheap O(1) writes, and total cost for n appends is `n + 2n = 3n = O(n)`. Divide by n: **O(1) amortized per append.** The expensive resizes are rare enough — and their sizes grow geometrically — that they sum to linear.
+The last copied capacity is strictly smaller than n; for n = 1 there are no copies. Add the n cheap O(1) writes, and total cost for n appends is `n + 2n = 3n = O(n)`. Divide by n: **O(1) amortized per append.** The expensive resizes are rare enough — and their sizes grow geometrically — that they sum to linear.
 
 ```mermaid
 flowchart LR
-  subgraph "cost of each append (n=8)"
-    A1["1: copy 1"] --> A2["2: copy 2"] --> A3["3: cheap"] --> A4["4: copy 4"]
-    A4 --> A5["5-7: cheap"] --> A8["8: copy 8"]
-  end
+  A1["append 1: no copy"] --> A2["append 2: copy 1"]
+  A2 --> A3["append 3: copy 2"] --> A4["append 4: no copy"]
+  A4 --> A5["append 5: copy 4"] --> A8["append 6-8: no copy"]
 ```
 
 **Accounting / banker's method.** Charge **$3** for every append (the amortized cost). One dollar pays for the actual write now. The other two dollars are *banked as credit on that element*: one to pay to move *this* element on the next resize, one to pay to move an *older* element that has already spent its move-credit. When a resize copies n elements, every element being moved has exactly the banked credit to pay for its own move — the bank never goes negative. Since we charged O(1) per operation and the bank stays solvent, amortized cost is O(1). The intuition: **each element pre-pays for its future copy at the moment it's inserted.**
 
-**Potential method.** Define a potential function on the structure's state that measures "stored-up trouble." For the doubling array, let `Φ = 2·(size) − capacity`. Right after a resize, size = capacity/... actually after doubling, size is half of capacity so Φ is small; as the array fills toward capacity, Φ grows, storing energy to pay for the next resize. The amortized cost of an operation is
+**Potential method.** Start with capacity 1 and size 0; use `Φ = max(0, 2·size − capacity)`. The maximum handles the initially empty array, so Φ starts at zero and remains non-negative. Measure one write or copy as one unit.
 
-```
-amortized = actual_cost + Φ(after) − Φ(before)
+For a non-resizing append, actual cost is 1 and ΔΦ ≤ 2, so amortized cost is at most 3. For a resize from full capacity c, the old size is c and Φ(before) = c. After copying c entries, doubling capacity, and appending, size is c+1 and Φ(after) = 2. Thus:
+
+```text
+amortized = actual + Φ(after) − Φ(before)
+          = (c + 1) + 2 − c = 3
 ```
 
-For a cheap append: actual = 1, size increases by 1 so ΔΦ = 2, amortized = 3. For a resize append: actual = n+1 (copy n, then write), but capacity doubles so Φ drops by ~n, and ΔΦ cancels the copy cost, leaving amortized ≈ 3. Every append is O(1) amortized. The potential absorbs the spike. The beauty of the potential method: because Φ starts at 0 and stays ≥ 0, the sum of amortized costs *upper-bounds* the sum of actual costs — the proof composes automatically.
+Summing telescopes: `Σ actual = Σ amortized + Φ(initial) − Φ(final) ≤ 3m` for m appends. More generally, initial potential need not be zero; retain its additive term and ensure the final potential cannot drop arbitrarily below it.
 
 > **Interview tip:** All three methods give the *same* bound. Pick the one that's easiest to explain for the problem in front of you. Aggregate for a clean sum, accounting when you can name who pays for what, potential when you need airtight rigor for a subtle structure.
 
@@ -75,7 +77,7 @@ n · (1 + 1/2 + 1/4 + ...) < 2n
 
 So n increments cost < 2n bit-flips → **O(1) amortized per increment**, even though one increment can be O(n).
 
-**Accounting:** charge $2 to set a bit 1→... actually charge $2 per increment: $1 flips a 0 to 1 (and banks $1 on that bit); when a bit flips back 1→0, its banked $1 pays for it. Each increment sets at most one bit to 1, so charging $2 covers everything; the bank funds all the resets. Amortized O(1).
+**Accounting:** charge $2 per increment: $1 flips a 0 to 1 and the other $1 is banked on that bit; when a bit flips back 1→0, its banked $1 pays for it. Each increment sets at most one bit to 1, so charging $2 covers everything; the bank funds all the resets. Amortized O(1).
 
 ## Variations & Alternatives
 
@@ -86,16 +88,16 @@ So n increments cost < 2n bit-flips → **O(1) amortized per increment**, even t
 | **Worst-case** O(f) | nothing — every single op | no | balanced-BST insert O(log n) |
 | **Amortized** O(f) | a sequence of ops on the structure | no | dynamic-array append O(1) |
 | **Average-case** O(f) | a distribution of inputs | yes (craft bad input) | quicksort O(n log n) |
-| **Expected** O(f) | the algorithm's own randomness | no (randomness is yours) | randomized quickselect O(n) |
+| **Expected** O(f) | the algorithm's own randomness | bound holds for each fixed input; not each random run | randomized quickselect O(n) |
 
-Amortized and expected are both robust to adversarial input; average-case is not. Mixing these up is one of the fastest ways to look junior.
+Amortized bounds hold for every allowed operation sequence from the stated initial state. Randomized expected bounds hold over internal randomness for each fixed input; they are not a worst-case bound for every random run, and adaptive adversaries require additional analysis. Mixing these up is one of the fastest ways to look junior.
 
 ### Real structures that live on amortized bounds
 
-- **Two-stack queue** ([Implement Queue using Stacks](/courses/dsa-daa/stacks-queues-hashing/monotonic-stack/) family) — each element is moved from the in-stack to the out-stack at most once, so dequeue is O(1) amortized despite an occasional O(n) transfer.
+- **Two-stack queue** ([queue potential exercise](/courses/dsa-daa/analysis-and-design/daa-exercise-lab/#4-queue-potential) family) — each element is moved from the in-stack to the out-stack at most once, so dequeue is O(1) amortized despite an occasional O(n) transfer.
 - **Monotonic stack / deque** ([Monotonic Stack](/courses/dsa-daa/stacks-queues-hashing/monotonic-stack/), [Monotonic Deque](/courses/dsa-daa/stacks-queues-hashing/monotonic-deque-and-sliding-window-maximum/)) — the multipop argument: each element is pushed and popped at most once across the whole scan, so the nested while-loop is O(n) total.
 - **Union-Find with path compression** ([Union-Find](/courses/dsa-daa/graphs/union-find/)) — with union by rank *and* path compression, m operations cost O(m·α(n)) where α is the inverse Ackermann function (≤ 4 for any practical n). This is one of the deepest amortized results in all of algorithms.
-- **Hash table with resizing** — insert is O(1) amortized because rehashing (like array doubling) is geometrically rare; see [Hash Map Patterns](/courses/dsa-daa/stacks-queues-hashing/hash-map-patterns/).
+- **Hash table with resizing** — insert is expected amortized O(1) under suitable hashing and load-factor assumptions; resizing cost is amortized, while collisions require a separate expectation or worst-case analysis; see [Hash Map Patterns](/courses/dsa-daa/stacks-queues-hashing/hash-map-patterns/).
 - **Splay trees / Fibonacci heaps** — their entire competitive advantage is stated only in amortized terms.
 
 ## Where It Shows Up in Interviews
@@ -109,9 +111,9 @@ Amortized and expected are both robust to adversarial input; average-case is not
 ## Trade-offs & Failure Modes
 
 - **Amortized says nothing about tail latency.** O(1) amortized append still has one operation that stalls for O(n) during a resize. In a request path with a p99 SLO, that single spike is a violation. Real systems that care about latency pre-size buffers, or use *incremental* resizing (copy a few elements per operation, spreading the O(n) across many O(1) ops) to convert the amortized bound into a worst-case one. This is a genuine amortized-vs-latency trade-off, not a technicality.
-- **Growth-factor pitfalls.** Too large (2x) wastes memory and can OOM near capacity (you briefly hold both old and new buffers → 3x peak). Too small or additive breaks the amortized guarantee entirely.
+- **Growth-factor pitfalls.** Too large (2x) wastes memory and can OOM near capacity (you briefly hold both old and new buffers → 3x peak). Any fixed multiplicative factor greater than 1 retains O(1) amortized append, but a factor close to 1 raises the constant. Additive growth breaks the guarantee.
 - **Amortization doesn't survive certain access patterns.** If an adversary can force you to sit exactly at a resize boundary and repeatedly insert-then-delete across it, some naive implementations thrash. Robust dynamic arrays shrink only at 1/4 full (not 1/2) to leave hysteresis and preserve O(1) amortized under mixed insert/delete.
-- **The proof requires the potential to start at zero and stay non-negative.** If you pick a Φ that can go negative, the amortized-bounds-actual-cost argument collapses. A common error is a potential function that doesn't actually dominate the expensive operation's cost.
+- **Account for initial and final potential.** Starting at zero and staying non-negative is sufficient, not necessary. In general `Σ actual = Σ amortized + Φ(initial) − Φ(final)`; an uncontrolled negative final potential invalidates the claimed upper bound. A common error is a potential function that doesn't actually dominate the expensive operation's cost.
 
 ## Interview Follow-up Questions
 
@@ -122,7 +124,7 @@ Amortized and expected are both robust to adversarial input; average-case is not
   Average-case averages over a distribution of inputs and can be broken by adversarial input. Amortized averages over a sequence of operations and is a worst-case guarantee for that sequence — no distributional assumption, no adversary escape. Dynamic-array append is amortized O(1); hash lookup is average-case O(1).
 
 - **"Prove dynamic-array append is O(1) amortized."**
-  Aggregate: resizes copy 1 + 2 + 4 + ... + n < 2n elements total (geometric series), plus n cheap writes, so n appends cost < 3n = O(n) → O(1) each. Or accounting: charge $3 per append, banking $2 per element to pre-pay its future copies; the bank never goes negative during a resize.
+  Aggregate: resizes copy powers of two strictly smaller than n, totaling less than 2n elements (geometric series), plus n cheap writes, so n appends cost < 3n = O(n) → O(1) each. Or accounting: charge $3 per append, banking $2 per element to pre-pay its future copies; the bank never goes negative during a resize.
 
 - **"Why double the capacity instead of adding a fixed amount?"**
   Doubling makes resizes geometrically rare, so total copy work is a geometric series bounded by O(n) → O(1) amortized. Adding a constant makes resizes happen every k appends, each copying O(n), giving O(n²) total → O(n) amortized, which is unacceptable. The growth must be multiplicative.

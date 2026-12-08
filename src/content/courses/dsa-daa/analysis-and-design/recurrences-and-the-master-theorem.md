@@ -99,7 +99,7 @@ T(n) = 2T(n/2) + n
      ≤ c·n·log n            (for c ≥ 1)
 ```
 
-The induction closes, so T(n) = O(n log n). The art is guessing the right form; the recursion tree usually hands you the guess.
+This proves the inductive step. For a positive base cost at n=1, `cn log n` alone is zero, so use `cn log n + dn` with d large enough to cover the base case (or start at n≥2 and handle smaller cases separately). The added linear term preserves the step and the O(n log n) conclusion. The recursion tree suggests the bound; the base case completes the proof.
 
 ## Variations & Alternatives
 
@@ -136,9 +136,9 @@ Akra-Bazzi solves the general `T(n) = Σ aᵢ·T(n/bᵢ) + f(n)` with **unequal*
 
 ## Trade-offs & Failure Modes
 
-- **Quicksort's O(n²) worst case is a degenerate recurrence.** A balanced split gives `T(n) = 2T(n/2) + n = Θ(n log n)`, but the worst-case pivot gives `T(n) = T(n−1) + n = Θ(n²)` — the recursion tree degenerates into a path of depth n. Random or median-of-three pivoting makes the *expected* recurrence balanced; see [Divide & Conquer Design](/courses/dsa-daa/analysis-and-design/divide-and-conquer-design/).
+- **Quicksort's O(n²) worst case is a degenerate recurrence.** A balanced split gives `T(n) = 2T(n/2) + n = Θ(n log n)`, but the worst-case pivot gives `T(n) = T(n−1) + n = Θ(n²)` — the recursion tree degenerates into a path of depth n. Random pivots yield expected O(n log n) time over the algorithm's randomness for each fixed input. Deterministic median-of-three is a heuristic and still admits adversarial quadratic cases; see [Divide & Conquer Design](/courses/dsa-daa/analysis-and-design/divide-and-conquer-design/).
 - **Forgetting the combine cost** is the single most common mistake. Students write `T(n) = 2T(n/2)` (which is Θ(n)) instead of `T(n) = 2T(n/2) + n` (which is Θ(n log n)) because they forget the merge step costs linear work. Always ask: *what work happens outside the recursive calls?*
-- **Miscounting a vs the split.** Merge k sorted lists by halving is `T(k) = 2T(k/2) + O(n)` where n is total elements — a=2, and the combine merges n elements, giving Θ(n log k). Confusing "number of recursive calls" with "branching of the data" flips the answer.
+- **Miscounting a vs the split.** For balanced pairwise merging of k nonempty lists with n total elements, each merge level processes at most n elements and there are ⌈log₂k⌉ levels, giving O(n log k). With equal-sized lists the worst-case bound is Θ(n log k). Do not write `T(k) = 2T(k/2) + n` while treating n as unchanged in every child: each child contains only its own subset of elements. Confusing "number of recursive calls" with "branching of the data" flips the answer.
 - **Applying Case 3 without checking regularity.** The regularity condition `a·f(n/b) ≤ k·f(n)` almost always holds for polynomial f, but pathological f(n) (like n²·sin²n) can violate it — a rare but real trap.
 
 ## Interview Follow-up Questions

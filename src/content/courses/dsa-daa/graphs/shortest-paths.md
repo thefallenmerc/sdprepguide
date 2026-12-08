@@ -20,7 +20,9 @@ Memorize this decision table; saying it out loud is often half the answer:
 | Unweighted edges | **BFS** | O(V+E) | layers = distance |
 | Weights ∈ {0, 1} | **0-1 BFS** (deque) | O(V+E) | front for 0, back for 1 |
 | Non-negative weights | **Dijkstra** (heap) | O(E log V) | greedy settling is valid |
-| Negative edges / hop limit | **Bellman-Ford** | O(V·E) | relax all edges V-1 rounds |
+| Negative edges, general graph | **Bellman-Ford** | O(V·E) | detect reachable negative cycles |
+| At most H edges | **Snapshot Bellman-Ford** | O(H·(V+E)) | copy V distances and scan E edges per round |
+| DAG, even with negative edges | **Topological relaxation** | O(V+E) | every predecessor is processed first |
 | All-pairs, small dense graph | **Floyd-Warshall** | O(V³) | DP over intermediate nodes |
 
 The core reasoning interviewers probe: **why can't Dijkstra handle negative edges?** Dijkstra "settles" a node the first time it's popped, assuming no cheaper path can arrive later — true only when all weights are non-negative. A negative edge can make a longer-hop route cheaper *after* settling, breaking the invariant.
@@ -44,7 +46,7 @@ while heap:
 return dist
 ```
 
-The `if d > dist[u]: continue` line is the whole trick: a node may sit in the heap multiple times, but only its smallest entry does real work; the rest are discarded in O(1). Complexity is **O(E log V)** time, O(V) space. This solves **Network Delay Time** (answer = max over `dist`) and grid problems like **Path With Minimum Effort** (relax on `max(pathEffort, |Δheight|)` instead of a sum).
+The `if d > dist[u]: continue` line is the whole trick: a node may sit in the heap multiple times, but only its smallest entry does real work; the guard takes O(1), but removing each stale entry from the heap still costs O(log E). The lazy heap can hold O(E) entries: auxiliary space is **O(V+E)** and time is **O(V + E log(E+1))**. For simple graphs this is commonly written O((V+E) log V). An indexed decrease-key heap can instead keep O(V) heap entries. This solves **Network Delay Time** (answer = max over `dist`) and grid problems like **Path With Minimum Effort** (relax on `max(pathEffort, |Δheight|)` instead of a sum).
 
 ```mermaid
 flowchart TD
@@ -61,13 +63,13 @@ flowchart TD
 
 ### Bellman-Ford: relax all edges V-1 rounds
 
-Bellman-Ford makes no greedy assumption. It relaxes **every** edge, `V-1` times — enough for any shortest path (at most `V-1` edges) to propagate. A `V`-th round that still relaxes something proves a **negative cycle**.
+Bellman-Ford makes no greedy assumption. It relaxes **every** edge, `V-1` times — enough for any shortest path (at most `V-1` edges) to propagate. A `V`-th round that still relaxes an edge from a finite-distance vertex proves a **negative cycle reachable from the source**. Only vertices reachable from such a cycle have unbounded-below distance; an unrelated destination can still have a finite shortest path.
 
 ```text
 dist = [∞] * V; dist[src] = 0
 repeat V-1 times:
     for (u, v, w) in edges:
-        if dist[u] + w < dist[v]:
+        if dist[u] != ∞ and dist[u] + w < dist[v]:
             dist[v] = dist[u] + w
 # one more pass: any relaxation ⇒ negative cycle reachable
 ```
@@ -98,7 +100,7 @@ while dq:
 
 Reconstructing the *actual path* (not just the cost) works the same across all of these: keep a `parent[v]` set whenever you relax `v`, then walk parents back from the destination and reverse. Interviewers who ask "and return the route" are testing whether you tracked predecessors during relaxation rather than bolting it on afterward.
 
-> **Pitfall:** Dijkstra on a graph with even one negative edge can return wrong answers *silently* — it won't crash, it just settles a node too early. If negatives are possible, switch to Bellman-Ford; don't try to patch Dijkstra.
+> **Pitfall:** The standard Dijkstra proof and complexity bound require non-negative weights. A finalized/visited implementation or early return at the target can be wrong with negative edges. The lazy code above permits re-expansion and may eventually correct distances without negative cycles, but loses the Dijkstra bound and can fail to terminate with a reachable negative cycle. Use Bellman-Ford for general negative-weight graphs, or topological relaxation for a DAG.
 
 ## Where It Shows Up in Interviews
 
@@ -128,11 +130,11 @@ Dijkstra finalizes a node on first pop, assuming no cheaper path arrives later �
 **"K-stops constraint: why does plain Dijkstra's visited set break, and what state fixes it?"**
 A node reachable cheaply in many hops may need to be reached more expensively in fewer hops to stay within the limit. Marking it visited once discards that option. Fix it by making the state `(node, stopsUsed)` so the same node is settled independently per hop count — or use Bellman-Ford bounded to `K+1` rounds.
 
-**"When is Bellman-Ford the *only* correct choice, and how do you detect a negative cycle?"**
-When edges can be negative. After the `V-1` relaxation rounds, run one more full pass: if any edge still relaxes, a negative cycle is reachable from the source, so no finite shortest path exists.
+**"When would you choose Bellman-Ford, and how do you detect a negative cycle?"**
+For a general graph with negative edges, it provides a reliable single-source algorithm. A DAG instead allows O(V+E) topological relaxation. After `V-1` rounds, any relaxation from a finite-distance vertex proves a reachable negative cycle. Only destinations reachable from that cycle lack a finite minimum.
 
 **"You need all-pairs shortest paths on 300 nodes — which algorithm?"**
-Floyd-Warshall: O(V³) ≈ 2.7×10⁷ operations is instant, and it's far simpler than running Dijkstra from every source. I'd only prefer V Dijkstras if the graph were large and sparse.
+Floyd-Warshall: O(V³) ≈ 2.7×10⁷ relaxation attempts; check the language and time budget, and it's far simpler than running Dijkstra from every source. I'd only prefer V Dijkstras if the graph were large and sparse.
 
 **"How does 0-1 BFS get Dijkstra's answer without a heap?"**
 With weights in `{0,1}`, the deque holds at most two distinct distance values at once. Pushing 0-edges to the front and 1-edges to the back keeps it sorted by distance implicitly, so each node is finalized in FIFO-by-distance order — O(V+E), no log factor.

@@ -318,7 +318,12 @@ code, pre, kbd {
   font-size: 0.86rem;
   line-height: 1.6;
 }
-:root[data-theme='dark'] .prose pre code { --shiki-theme: dark; }
+/* Shiki emits light colors inline and dark colors as CSS variables.
+   Switch both the block's inherited text and individual syntax tokens. */
+:root[data-theme='dark'] .prose .astro-code,
+:root[data-theme='dark'] .prose .astro-code span {
+  color: var(--shiki-dark) !important;
+}
 .prose table {
   width: 100%;
   border-collapse: collapse;

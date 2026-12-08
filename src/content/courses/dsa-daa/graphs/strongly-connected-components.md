@@ -71,6 +71,8 @@ The payoff is concrete. Suppose you have a build/import graph and want a safe bu
 
 ## Variations & Alternatives
 
+For the full undirected algorithm, including root handling and parallel edges, see [Bridges & Articulation Points](/courses/dsa-daa/graphs/bridges-and-articulation-points/).
+
 - **Bridges and articulation points** reuse the exact same low-link idea on *undirected* graphs. An edge `(u, v)` where `v` is a child of `u` is a **bridge iff `low[v] > disc[u]`** — the subtree at `v` has no back edge climbing to `u` or above, so cutting `(u, v)` disconnects it. This is the engine behind **Critical Connections in a Network**.
 - **2-SAT via SCC** is the famous theoretical application: build an implication graph on literals, and the formula is satisfiable iff no variable `x` and its negation `¬x` land in the same SCC. Name-drop it with that one-sentence criterion.
 - **Undirected connectivity** does *not* need SCC machinery. Plain DFS/BFS ([bfs-dfs-templates-and-grid-islands](/courses/dsa-daa/graphs/bfs-dfs-templates-and-grid-islands/)) or union-find ([union-find](/courses/dsa-daa/graphs/union-find/)) finds components far more simply — reaching for Tarjan there signals you've missed the simpler tool.

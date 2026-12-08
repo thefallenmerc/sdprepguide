@@ -68,6 +68,8 @@ Two heaps are close cousins of the priority-queue machinery in [top-k-patterns](
 
 **Sliding Window Median** (LC 480): the same two-heap split, but the window drops an old element each step. Since binary heaps have no O(log n) arbitrary-delete, use **lazy deletion** — record the outgoing value in a "to-delete" multiset (hash map of counts) and only physically pop a top when it's stale. Before every median read, purge stale tops from both heaps. Track *effective* sizes (raw size minus pending deletions) to rebalance correctly. The clean alternative is an **order-statistics multiset** (a balanced BST / indexed skip list), which supports O(log k) insert, erase, and k-th lookup directly and sidesteps the lazy bookkeeping.
 
+> **Pitfall:** Logical window size k does not guarantee physical heap size O(k). Lazy-deleted values buried below the top can accumulate to O(n) over n inputs, giving O(n) space and an O(n log n) bound for a naive implementation. To claim O(k) space and O(n log k) time (for k≥2), use indexed deletion, a balanced ordered structure, or rebuild from live entries whenever physical size exceeds a constant multiple of k. Track live identities carefully when duplicates occur.
+
 **IPO** (LC 502): two heaps used *oppositely*. A **min-heap by capital** holds all projects; a **max-heap by profit** holds the currently affordable ones. Each round, unlock every project whose capital requirement `<= W` from the min-heap into the max-heap, then greedily take the max-profit affordable project. Projects "flow" from the capital heap into the profit heap as your budget grows — a greedy that needs both a gating order and a selection order at once.
 
 **Alternatives for special inputs:** if values are bounded integers (the classic "99% are below 100" follow-up), a **counting array / Fenwick tree** gives O(1)–O(log range) median lookup independent of `n`. At massive scale where exactness isn't required, **t-digest** or **reservoir-style** sketches approximate quantiles in bounded memory. For window k-th more generally, a [segment tree or Fenwick tree](/courses/dsa-daa/trees-and-tries/segment-trees-and-fenwick-trees/) over the value domain answers order-statistic queries directly.
@@ -76,7 +78,9 @@ Two heaps are close cousins of the priority-queue machinery in [top-k-patterns](
 
 - **Find Median from Data Stream** (LC 295): the canonical two-heap design-coding hard; expect to state invariants and defend O(log n)/O(1).
 - **Sliding Window Median** (LC 480): adds expiry — lazy deletion or an order-statistics multiset.
-- **IPO** (LC 502): dual heaps by capital and profit; a greedy unlock-then-select.
+- > **Pitfall:** Logical window size k does not guarantee physical heap size O(k). Lazy-deleted values buried below the top can accumulate to O(n) over n inputs, giving O(n) space and an O(n log n) bound for a naive implementation. To claim O(k) space and O(n log k) time (for k≥2), use indexed deletion, a balanced ordered structure, or rebuild from live entries whenever physical size exceeds a constant multiple of k. Track live identities carefully when duplicates occur.
+
+**IPO** (LC 502): dual heaps by capital and profit; a greedy unlock-then-select.
 - **Find Median from Data Stream — bounded-value follow-up**: "99% of values are below 100 — exploit it" pushes you toward counting buckets / Fenwick.
 - **Sort Characters By Frequency** (LC 451) / **Top K Frequent** (LC 347): single-heap warmups that set up the two-heap escalation.
 - **Maximize Capital / project-scheduling variants**: rephrasings of IPO's affordable-set greedy.

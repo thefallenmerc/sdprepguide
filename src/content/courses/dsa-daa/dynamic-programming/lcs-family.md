@@ -114,7 +114,7 @@ return len(tails)
 
 > **Pitfall:** `tails` is **not the LIS itself** — it's a set of best-possible tails that gets overwritten as you scan, so its *contents* are often a sequence that never actually appeared. Only its *length* is meaningful. To reconstruct the real subsequence you must record, for each element, its length-position and a parent pointer, then walk the parents backward. Claiming `tails` *is* the LIS is the single most common LIS interview error.
 
-Use `lower_bound` (first `>= x`) for strictly increasing; switch to `upper_bound` (first `> x`) to allow equal elements (non-decreasing). Binary search mechanics are covered in [Binary Search](/courses/dsa-daa/binary-search/).
+Use `lower_bound` (first `>= x`) for strictly increasing; switch to `upper_bound` (first `> x`) to allow equal elements (non-decreasing). Binary search mechanics are covered in [Binary Search](/courses/dsa-daa/#binary-search).
 
 ## Variations & Alternatives
 
@@ -143,7 +143,7 @@ The pattern generalizes cleanly: **max/min → optimization DP, count → counti
 - **Distinct Subsequences (LC 115) and Interleaving String (LC 97):** the harder cousins that check whether you can swap the combining operator on the same grid.
 - **Russian Doll Envelopes (LC 354):** the sort-then-LIS trick, tests the descending-height insight.
 
-These lean on the memo→tabulation→space-optimization progression from [DP Foundations](/courses/dsa-daa/dynamic-programming/dp-foundations/); the O(n log n) LIS leans on [Binary Search](/courses/dsa-daa/binary-search/).
+These lean on the memo→tabulation→space-optimization progression from [DP Foundations](/courses/dsa-daa/dynamic-programming/dp-foundations/); the O(n log n) LIS leans on [Binary Search](/courses/dsa-daa/#binary-search).
 
 ## Trade-offs & Failure Modes
 
