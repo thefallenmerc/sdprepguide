@@ -163,3 +163,18 @@ inputs where allowed, duplicates, unreachable results, and sign constraints).
 Use `python3 -m unittest discover -s tests -p '*_test.py'` to check the published
 examples currently covered by the small-input oracle suite. This is separate
 from the site build and is not an exhaustive test of every existing chapter.
+
+## LeetCode practice lists
+
+Each DSA & DAA chapter slug has a rule in `scripts/leetcode-topics.json`.
+Use space-separated problem numbers and LeetCode tag slugs. A plus sign
+requires both tags on one problem, as in `tree+dynamic-programming`.
+Separate rules are combined. Numeric-only rules produce curated lists.
+Chapter LC numbers and recognized problem URLs appear before other matches.
+
+Run `python3 scripts/leetcode.py` with internet access after changing the
+rules or adding references. Review and commit the resulting
+`src/lib/leetcode.json` snapshot. The script reads LeetCode's public
+problemsetQuestionListV2 catalog in batches and stores only matching problem
+metadata and chapter IDs. The site builds offline from this file. Premium status,
+difficulty, and new problems change only when the snapshot is refreshed.

@@ -1,4 +1,5 @@
 ---
+import LeetCodePractice from '../components/astro/LeetCodePractice.astro';
 import BaseLayout from './BaseLayout.astro';
 import Breadcrumbs from '../components/astro/Breadcrumbs.astro';
 import ModuleAccordion from '../components/astro/ModuleAccordion.astro';
@@ -64,6 +65,8 @@ const module = course.modules.find((m) => m.slug === chapter.moduleSlug);
           </div>
         )
       }
+
+      {course.slug === 'dsa-daa' && <LeetCodePractice slug={chapter.slug} />}
 
       <article class="prose chapter-prose">
         <slot />

@@ -1,0 +1,94 @@
+---
+import catalog from '../../lib/leetcode.json';
+
+interface Props { slug: string }
+const chapter = catalog.chapters[Astro.props.slug as keyof typeof catalog.chapters];
+const exercises = chapter.ids.map(id => ({ id, ...catalog.problems[String(id) as keyof typeof catalog.problems] }));
+const levels = ['Easy', 'Medium', 'Hard'];
+---
+
+<details class="practice" id="leetcode">
+  <summary>LeetCode practice <span>{exercises.length} problems</span></summary>
+  <p>{chapter.curated ? 'Curated for this chapter.' : 'Chapter picks and related LeetCode tag matches.'} Links open in a new tab.</p>
+  <div class="controls">
+    <input type="search" aria-label="Search exercises by number or title" placeholder="Find by title or #"/>
+    <select aria-label="Exercise difficulty">
+      <option value="">All difficulties</option>
+      {levels.map(level => {
+        const count = exercises.filter(e => e.level === level).length;
+        return count > 0 && <option value={level}>{level} ({count})</option>;
+      })}
+    </select>
+    <label><input type="checkbox"/> Free only</label>
+  </div>
+  <output aria-live="polite"></output>
+  <ul role="list" data-pagefind-ignore>
+    {exercises.map(({id, title, slug, level, premium}) => (
+      <li data-level={level} data-premium={premium ? 'yes' : 'no'}>
+        <a href={`https://leetcode.com/problems/${slug}/`} target="_blank" rel="noopener noreferrer">
+          <span class="name"><span class="number">#{id}</span> {title} {premium && <small>Premium</small>}</span>
+          <span class="level">{level}</span>
+          <span aria-hidden="true">↗</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+  <button type="button" hidden>Show more</button>
+</details>
+
+<script>
+  const panel = document.querySelector<HTMLDetailsElement>('#leetcode');
+  if (panel) {
+    const search = panel.querySelector<HTMLInputElement>('input[type=search]')!;
+    const select = panel.querySelector('select')!;
+    const free = panel.querySelector<HTMLInputElement>('input[type=checkbox]')!;
+    const more = panel.querySelector('button')!;
+    const output = panel.querySelector('output')!;
+    const rows = Array.from(panel.querySelectorAll('li'), row => ({
+      row, name: row.querySelector('.name')!.textContent!.toLowerCase()
+    }));
+    let limit = 15;
+    function render() {
+      const term = search.value.trim().toLowerCase();
+      let count = 0;
+      for (const {row, name} of rows) {
+        const match = (!select.value || row.dataset.level === select.value)
+          && (!free.checked || row.dataset.premium === 'no') && name.includes(term);
+        if (match) count++;
+        row.hidden = !match || count > limit;
+      }
+      output.value = count ? `Showing ${Math.min(limit, count)} of ${count}` : 'No matches. Try another title or filter.';
+      more.hidden = count <= limit;
+      more.textContent = `Show ${Math.min(30, Math.max(0, count - limit))} more`;
+    }
+    panel.addEventListener('input', () => { limit = 15; render(); });
+    more.addEventListener('click', () => { limit += 30; render(); });
+    panel.querySelector('.controls')!.classList.add('ready');
+    render();
+  }
+</script>
+
+<style>
+  .practice { margin: 1.25rem 0; padding: 0 1rem; border: 1px solid var(--line-strong); background: var(--surface); border-radius: var(--radius-sm); }
+  summary { cursor: pointer; padding: .9rem 0; font-weight: 600; }
+  summary span, p, output, .number, small { color: var(--muted); font-size: .85rem; font-weight: 400; }
+  summary span, small { margin-left: .5rem; }
+  p { margin: 0 0 .75rem; }
+  .controls { display: none; }
+  .controls.ready { display: flex; gap: .65rem; flex-wrap: wrap; align-items: center; margin-bottom: .5rem; font-size: .88rem; }
+  input[type=search], select, button { background: var(--bg); color: var(--text); border: 1px solid var(--line-strong); padding: .55rem; border-radius: 6px; font: inherit; }
+  input[type=search] { min-width: 0; flex: 1 1 10rem; }
+  ul { padding: 0; list-style: none; margin: .5rem 0; }
+  li { border-top: 1px solid var(--line); }
+  a { display: flex; gap: .5rem; align-items: center; padding: .7rem 0; font-size: .93rem; color: var(--text); }
+  a:hover { color: var(--brand); }
+  .name { flex: 1; overflow-wrap: anywhere; }
+  .level { font-size: .78rem; font-weight: 600; padding: .15rem .45rem; border-radius: 5px; background: color-mix(in srgb, currentColor 10%, transparent); }
+  [data-level=Easy] .level { color: #08734e; }
+  [data-level=Medium] .level { color: #885100; }
+  [data-level=Hard] .level { color: #b32745; }
+  :global([data-theme=dark]) [data-level=Easy] .level { color: #65dbaf; }
+  :global([data-theme=dark]) [data-level=Medium] .level { color: #ffca70; }
+  :global([data-theme=dark]) [data-level=Hard] .level { color: #ff91a5; }
+  button { cursor: pointer; margin-bottom: 1rem; width: 100%; }
+</style>
