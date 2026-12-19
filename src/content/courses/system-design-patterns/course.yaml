@@ -1,5 +1,5 @@
 title: System Design Patterns & Building Blocks
-tagline: Every building block interviewers probe — mastered one pattern at a time
+tagline: Learn when to use replication, sharding, caching and distributed coordination.
 description: >-
   The reusable vocabulary behind every strong system design answer: consistent
   hashing, consensus, replication, caching, rate limiting, CQRS, event

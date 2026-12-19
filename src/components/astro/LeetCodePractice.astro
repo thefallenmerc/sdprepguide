@@ -8,8 +8,8 @@ const levels = ['Easy', 'Medium', 'Hard'];
 ---
 
 <details class="practice" id="leetcode">
-  <summary>LeetCode practice <span>{exercises.length} problems</span></summary>
-  <p>{chapter.curated ? 'Curated for this chapter.' : 'Chapter picks and related LeetCode tag matches.'} Links open in a new tab.</p>
+  <summary>LeetCode practice <span><strong>0</strong> / {exercises.length} solved</span></summary>
+  <p>{chapter.curated ? 'Curated for this chapter.' : 'Chapter picks and related LeetCode tag matches.'} Links open in a new tab. Solved problems count across topics in this browser.</p>
   <div class="controls">
     <input type="search" aria-label="Search exercises by number or title" placeholder="Find by title or #"/>
     <select aria-label="Exercise difficulty">
@@ -19,12 +19,19 @@ const levels = ['Easy', 'Medium', 'Hard'];
         return count > 0 && <option value={level}>{level} ({count})</option>;
       })}
     </select>
+    <select aria-label="Solve status">
+      <option value="">All problems</option>
+      <option value="open">Unsolved</option>
+      <option value="done">Solved</option>
+    </select>
     <label><input type="checkbox"/> Free only</label>
   </div>
+  <p role="alert" hidden>Could not save progress. Allow site storage and try again.</p>
   <output aria-live="polite"></output>
   <ul role="list" data-pagefind-ignore>
     {exercises.map(({id, title, slug, level, premium}) => (
       <li data-level={level} data-premium={premium ? 'yes' : 'no'}>
+        <label class="check"><input type="checkbox" value={id} aria-label={`Solved #${id} ${title}`} /></label>
         <a href={`https://leetcode.com/problems/${slug}/`} target="_blank" rel="noopener noreferrer">
           <span class="name"><span class="number">#{id}</span> {title} {premium && <small>Premium</small>}</span>
           <span class="level">{level}</span>
@@ -37,22 +44,27 @@ const levels = ['Easy', 'Medium', 'Hard'];
 </details>
 
 <script>
+  import { trackSolved } from '../../lib/solved';
   const panel = document.querySelector<HTMLDetailsElement>('#leetcode');
   if (panel) {
     const search = panel.querySelector<HTMLInputElement>('input[type=search]')!;
     const select = panel.querySelector('select')!;
-    const free = panel.querySelector<HTMLInputElement>('input[type=checkbox]')!;
+    const free = panel.querySelector<HTMLInputElement>('.controls input[type=checkbox]')!;
+    const status = panel.querySelector<HTMLSelectElement>('select[aria-label="Solve status"]')!;
+    const solvedCount = panel.querySelector('summary strong')!;
+    const error = panel.querySelector<HTMLElement>('[role=alert]')!;
     const more = panel.querySelector('button')!;
     const output = panel.querySelector('output')!;
     const rows = Array.from(panel.querySelectorAll('li'), row => ({
-      row, name: row.querySelector('.name')!.textContent!.toLowerCase()
+      row, box: row.querySelector('input')!, name: row.querySelector('.name')!.textContent!.toLowerCase()
     }));
     let limit = 15;
     function render() {
       const term = search.value.trim().toLowerCase();
       let count = 0;
-      for (const {row, name} of rows) {
+      for (const {row, name, box} of rows) {
         const match = (!select.value || row.dataset.level === select.value)
+          && (!status.value || box.checked === (status.value === 'done'))
           && (!free.checked || row.dataset.premium === 'no') && name.includes(term);
         if (match) count++;
         row.hidden = !match || count > limit;
@@ -61,10 +73,22 @@ const levels = ['Easy', 'Medium', 'Hard'];
       more.hidden = count <= limit;
       more.textContent = `Show ${Math.min(30, Math.max(0, count - limit))} more`;
     }
-    panel.addEventListener('input', () => { limit = 15; render(); });
+    const save = trackSolved(ids => {
+      let solved = 0;
+      for (const {box} of rows) {
+        box.checked = ids.has(Number(box.value));
+        if (box.checked) solved++;
+      }
+      solvedCount.textContent = String(solved);
+      render();
+    });
+    panel.querySelector('ul')!.addEventListener('change', event => {
+      const box = event.target;
+      if (box instanceof HTMLInputElement) error.hidden = save(Number(box.value), box.checked);
+    });
+    panel.querySelector('.controls')!.addEventListener('input', () => { limit = 15; render(); });
     more.addEventListener('click', () => { limit += 30; render(); });
     panel.querySelector('.controls')!.classList.add('ready');
-    render();
   }
 </script>
 
@@ -80,7 +104,11 @@ const levels = ['Easy', 'Medium', 'Hard'];
   input[type=search] { min-width: 0; flex: 1 1 10rem; }
   ul { padding: 0; list-style: none; margin: .5rem 0; }
   li { border-top: 1px solid var(--line); }
-  a { display: flex; gap: .5rem; align-items: center; padding: .7rem 0; font-size: .93rem; color: var(--text); }
+  li:not([hidden]) { display: flex; align-items: center; }
+  .check { display: grid; place-items: center; min-height: 44px; padding-right: .65rem; cursor: pointer; }
+  .check input { margin: 0; width: 1.1rem; height: 1.1rem; accent-color: var(--ok); cursor: pointer; }
+  li:has(:checked) .name { color: var(--muted); }
+  a { flex: 1; min-width: 0; display: flex; gap: .5rem; align-items: center; padding: .7rem 0; font-size: .93rem; color: var(--text); }
   a:hover { color: var(--brand); }
   .name { flex: 1; overflow-wrap: anywhere; }
   .level { font-size: .78rem; font-weight: 600; padding: .15rem .45rem; border-radius: 5px; background: color-mix(in srgb, currentColor 10%, transparent); }

@@ -1,0 +1,31 @@
+---
+interface Props { ids: number[]; label?: string; meter?: boolean }
+const { ids, label = 'solved', meter = false } = Astro.props;
+---
+<span class="solved-count" data-solved-ids={ids.join(',')}>
+  {meter && <progress value="0" max={ids.length} aria-label={label}></progress>}
+  <span><b>0</b> / {ids.length.toLocaleString('en-US')} {!meter && label}</span>
+</span>
+<script>
+  import { trackSolved } from '../../lib/solved';
+  const counters = Array.from(document.querySelectorAll<HTMLElement>('[data-solved-ids]'), el => ({
+    ids: el.dataset.solvedIds!.split(',').map(Number),
+    count: el.querySelector('b')!,
+    bar: el.querySelector('progress')
+  }));
+  if (counters.length) trackSolved(solved => {
+    for (const {ids, count, bar} of counters) {
+      const n = ids.filter(id => solved.has(id)).length;
+      count.textContent = n.toLocaleString('en-US');
+      if (bar) bar.value = n;
+    }
+  });
+</script>
+<style>
+  .solved-count { display: flex; align-items: center; gap: .9rem; font: 400 .8rem var(--font-mono); color: var(--muted); white-space: nowrap; }
+  b { color: var(--text); }
+  progress { flex: 1; min-width: 0; width: 0; height: .5rem; border: 0; border-radius: 1rem; overflow: hidden; background: var(--line); accent-color: var(--meter); }
+  progress::-webkit-progress-bar { background: var(--line); }
+  progress::-webkit-progress-value { background: var(--meter); }
+  progress::-moz-progress-bar { background: var(--meter); }
+</style>

@@ -1,71 +1,78 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import CourseCard from '../components/astro/CourseCard.astro';
-import HeroDiagram from '../components/astro/HeroDiagram.astro';
+import SolvedCount from '../components/astro/SolvedCount.astro';
 import ResumeCard from '../components/islands/ResumeCard';
 import { getCurriculum } from '../lib/curriculum';
+import catalog from '../lib/leetcode.json';
 
 const curriculum = await getCurriculum();
 const totalChapters = curriculum.reduce((n, c) => n + c.chapterCount, 0);
+const problems = Object.entries(catalog.problems);
+const levels = [['Easy', 'teal'], ['Medium', 'amber'], ['Hard', 'rose']] as const;
 ---
 
 <BaseLayout
-  title="sdprepguide — master the systems interview"
-  description="A free, structured prep guide for tech-lead, SDE-3 and staff interviews: system design in depth, distributed-systems patterns, tech deep dives, and DSA — with progress tracking, diagrams, and curated resources."
+  title="Engineering interview prep · sdprepguide"
+  description="Prepare for coding and system design interviews with algorithm exercises, architecture case studies, distributed systems patterns and hands-on technology labs."
 >
-  <main>
+  <main class="wrap">
     <section class="hero">
-      <div class="wrap hero-grid">
+      <div class="hero-grid">
         <div class="hero-copy">
-          <span class="eyebrow">Interview prep, structured like a syllabus</span>
-          <h1>Master the <span class="hero-accent">systems</span> interview.</h1>
+          <span class="eyebrow">Engineering interview prep</span>
+          <h1>From algorithms to <span class="hero-accent">architecture.</span></h1>
           <p class="lede">
-            Requirements, capacity math, diagrams, deep dives, trade-offs — every chapter follows
-            the structure interviewers actually grade. Four courses, {totalChapters} chapters,
-            progress saved in your browser.
+            Practice coding patterns, design large-scale systems and explore how databases,
+            queues and caches work through hands-on labs.
           </p>
           <div class="hero-cta">
-            <a class="btn" href="/courses/system-design/">Start with System Design</a>
-            <a class="btn ghost" href="/courses/">Browse all courses</a>
+            <a class="btn" href="#courses">Explore courses ↓</a>
+            <a class="btn ghost" href="/courses/dsa-daa/interview-execution/practice-ladder-and-mastery-checks/">Try a coding drill</a>
           </div>
         </div>
-        <HeroDiagram />
+        <section class="practice-summary card" aria-label="LeetCode progress">
+          <span class="eyebrow">LeetCode practice</span>
+          <SolvedCount ids={problems.map(([id]) => Number(id))} />
+          {levels.map(([level, color]) => (
+            <div class="level" style={`--meter: var(--hue-${color})`}>
+              <span>{level}</span>
+              <SolvedCount meter label={level + ' solved'} ids={problems.filter(([, p]) => p.level === level).map(([id]) => Number(id))} />
+            </div>
+          ))}
+          <a href="/courses/dsa-daa/">Practice by topic →</a>
+        </section>
       </div>
-      <div class="wrap">
-        <ResumeCard client:load />
-      </div>
+      <ResumeCard client:load />
     </section>
-
-    <section class="wrap course-grid-section">
-      <h2 class="section-title">The syllabus</h2>
-      <p class="section-note">
-        Work through them in order, or jump to what your next loop needs.
-      </p>
+    <section id="courses">
+      <header>
+        <h2 class="section-title">Choose a course</h2>
+        <span class="mono-stat">{curriculum.length} courses · {totalChapters} chapters</span>
+      </header>
       <div class="course-grid">
         {curriculum.map((course) => <CourseCard course={course} />)}
       </div>
     </section>
-
-    <section class="wrap method-section">
-      <h2 class="section-title">Every design problem, one discipline</h2>
-      <ol class="method-steps">
-        <li>
-          <span class="mono-stat">01 · requirements</span>
-          <p>Functional and non-functional, scoped out loud — the way a staff engineer drives.</p>
-        </li>
-        <li>
-          <span class="mono-stat">02 · capacity</span>
-          <p>Back-of-envelope QPS, storage and bandwidth math, shown step by step.</p>
-        </li>
-        <li>
-          <span class="mono-stat">03 · design</span>
-          <p>APIs, data models, and high-level diagrams that evolve as constraints land.</p>
-        </li>
-        <li>
-          <span class="mono-stat">04 · deep dives</span>
-          <p>Bottlenecks, failure modes, and the trade-off conversation that earns the level.</p>
-        </li>
-      </ol>
-    </section>
   </main>
 </BaseLayout>
+
+<style>
+  .hero-copy h1 { max-width: 17ch; }
+  .hero-copy .lede { max-width: 33rem; }
+  .practice-summary { padding: clamp(1rem, 2.5vw, 2rem); }
+  .practice-summary > :global(.solved-count) { margin: .6rem 0 1.3rem; font-size: 1rem; align-items: baseline; }
+  .practice-summary > :global(.solved-count b) { font: 700 2.4rem var(--font-display); }
+  .level { display: grid; grid-template-columns: 5rem 1fr; align-items: center; margin-block: .85rem; font-size: .9rem; }
+  .level > span { border-left: 3px solid var(--meter); padding-left: .6rem; }
+  .practice-summary a { display: block; border-top: 1px solid var(--line); margin-top: 1.3rem; padding-top: 1rem; font-weight: 600; }
+  #courses { scroll-margin-top: 5rem; margin-top: 1.5rem; }
+  header { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: .6rem; }
+  .course-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  @media (max-width: 660px) {
+    .course-grid { grid-template-columns: 1fr; }
+    .hero { padding-top: 2rem; }
+    .hero :global(.resume-card) { flex-wrap: wrap; gap: .4rem; }
+    .hero :global(.resume-card .eyebrow) { width: 100%; }
+  }
+</style>

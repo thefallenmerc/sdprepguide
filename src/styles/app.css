@@ -145,37 +145,9 @@
 }
 .hero-cta { display: flex; flex-wrap: wrap; gap: 0.7rem; }
 
-.hero-diagram svg { width: 100%; height: auto; }
-.hero-nodes rect {
-  fill: var(--surface);
-  stroke: var(--line-strong);
-  stroke-width: 1.5;
-}
-.hero-nodes .accented rect {
-  stroke: var(--brand);
-  fill: var(--brand-soft);
-}
-.hero-nodes text {
-  fill: var(--text);
-  font: 500 0.8rem var(--font-mono);
-  text-anchor: middle;
-  dominant-baseline: middle;
-}
-.hero-labels text {
-  fill: var(--faint);
-  font: 400 0.62rem var(--font-mono);
-}
-.hero-links .flow {
-  stroke-dasharray: 6 6;
-  animation: flow 1.6s linear infinite;
-}
-@keyframes flow {
-  to { stroke-dashoffset: -12; }
-}
 @media (max-width: 860px) {
   .hero { padding-block: 3rem 1.5rem; }
   .hero-grid { grid-template-columns: 1fr; gap: 2rem; }
-  .hero-diagram { max-width: 26rem; margin: 0; }
 }
 
 /* ------- resume card ------- */
@@ -252,22 +224,6 @@
   gap: 0.7rem;
 }
 .progress-cluster .progressbar { flex: 1; }
-
-/* ------- method strip (landing) ------- */
-.method-section { padding-block: 2.5rem 1rem; }
-.method-steps {
-  list-style: none;
-  margin: 1.6rem 0 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
-  gap: 1.1rem;
-}
-.method-steps li {
-  border-left: 2px solid var(--line-strong);
-  padding-left: 1rem;
-}
-.method-steps p { margin: 0.35rem 0 0; color: var(--muted); font-size: 0.92rem; }
 
 /* ------- course page ------- */
 .course-hero {

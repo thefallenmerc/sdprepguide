@@ -1,5 +1,7 @@
 ---
 import type { ModuleNode } from '../../lib/curriculum';
+import SolvedCount from './SolvedCount.astro';
+import catalog from '../../lib/leetcode.json';
 import ProgressBar from '../islands/ProgressBar';
 
 interface Props {
@@ -41,7 +43,12 @@ const containsCurrent = module.chapters.some((c) => c.key === currentKey);
         >
           <span class="node" aria-hidden="true" />
           <a href={chapter.path} aria-current={chapter.key === currentKey ? 'page' : undefined}>
-            <span class="chapter-title">{chapter.entry.data.title}</span>
+            <span class="chapter-title">
+              {chapter.entry.data.title}
+              {!compact && module.courseSlug === 'dsa-daa' && (
+                <SolvedCount ids={catalog.chapters[chapter.slug as keyof typeof catalog.chapters].ids} />
+              )}
+            </span>
             {!compact && (
               <span class="chapter-meta">
                 {chapter.entry.data.status === 'stub' ? (
