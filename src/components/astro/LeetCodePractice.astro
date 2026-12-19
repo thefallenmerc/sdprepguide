@@ -32,7 +32,7 @@ const levels = ['Easy', 'Medium', 'Hard'];
     {exercises.map(({id, title, slug, level, premium}) => (
       <li data-level={level} data-premium={premium ? 'yes' : 'no'}>
         <label class="check"><input type="checkbox" value={id} aria-label={`Solved #${id} ${title}`} /></label>
-        <a href={`https://leetcode.com/problems/${slug}/`} target="_blank" rel="noopener noreferrer">
+        <a href={`https://leetcode.com/problems/${slug}/`} data-title={title} target="_blank" rel="noopener noreferrer">
           <span class="name"><span class="number">#{id}</span> {title} {premium && <small>Premium</small>}</span>
           <span class="level">{level}</span>
           <span aria-hidden="true">↗</span>
@@ -42,6 +42,16 @@ const levels = ['Easy', 'Medium', 'Hard'];
   </ul>
   <button type="button" hidden>Show more</button>
 </details>
+
+<dialog id="solve-prompt" aria-labelledby="solve-question" aria-describedby="solve-problem" data-pagefind-ignore>
+  <span class="eyebrow">LeetCode practice</span>
+  <h2 id="solve-question">Did you solve this problem?</h2>
+  <p id="solve-problem"></p>
+  <form method="dialog">
+    <button class="btn ghost" value="later">Not yet</button>
+    <button class="btn" value="solved">Mark as solved</button>
+  </form>
+</dialog>
 
 <script>
   import { trackSolved } from '../../lib/solved';
@@ -82,10 +92,51 @@ const levels = ['Easy', 'Medium', 'Hard'];
       solvedCount.textContent = String(solved);
       render();
     });
-    panel.querySelector('ul')!.addEventListener('change', event => {
+    const list = panel.querySelector('ul')!;
+    list.addEventListener('change', event => {
       const box = event.target;
       if (box instanceof HTMLInputElement) error.hidden = save(Number(box.value), box.checked);
     });
+    const prompt = document.querySelector<HTMLDialogElement>('#solve-prompt')!;
+    let pending: HTMLAnchorElement | null = null;
+    let away = false;
+    function remember(event: MouseEvent) {
+      if (event.defaultPrevented || !(event.target instanceof Element)) return;
+      const link = event.target.closest('a');
+      if (!link) return;
+      const box = link.closest('li')!.querySelector('input')!;
+      pending = box.checked ? null : link;
+      away = false;
+    }
+    list.addEventListener('click', remember);
+    list.addEventListener('auxclick', event => {
+      if (event.button === 1) remember(event);
+    });
+
+    // A separate window can blur the chapter without hiding it. Consume the
+    // visit once even if visibilitychange and focus both fire on return.
+    function onReturn() {
+      if (!pending || !away || document.hidden || !document.hasFocus()) return;
+      const link = pending;
+      pending = null;
+      const box = link.closest('li')!.querySelector('input')!;
+      if (box.checked || prompt.open) return;
+      prompt.querySelector('p')!.textContent = `#${box.value} · ${link.dataset.title}`;
+      prompt.returnValue = '';
+      prompt.addEventListener('close', () => {
+        if (prompt.returnValue === 'solved' && !box.checked) {
+          error.hidden = save(Number(box.value), true);
+        }
+      }, { once: true });
+      prompt.showModal();
+    }
+    window.addEventListener('blur', () => { away = true; });
+    window.addEventListener('focus', onReturn);
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) away = true;
+      else onReturn();
+    });
+    window.addEventListener('pagehide', () => { pending = null; });
     panel.querySelector('.controls')!.addEventListener('input', () => { limit = 15; render(); });
     more.addEventListener('click', () => { limit += 30; render(); });
     panel.querySelector('.controls')!.classList.add('ready');
@@ -100,7 +151,7 @@ const levels = ['Easy', 'Medium', 'Hard'];
   p { margin: 0 0 .75rem; }
   .controls { display: none; }
   .controls.ready { display: flex; gap: .65rem; flex-wrap: wrap; align-items: center; margin-bottom: .5rem; font-size: .88rem; }
-  input[type=search], select, button { background: var(--bg); color: var(--text); border: 1px solid var(--line-strong); padding: .55rem; border-radius: 6px; font: inherit; }
+  input[type=search], select, .practice > button { background: var(--bg); color: var(--text); border: 1px solid var(--line-strong); padding: .55rem; border-radius: 6px; font: inherit; }
   input[type=search] { min-width: 0; flex: 1 1 10rem; }
   ul { padding: 0; list-style: none; margin: .5rem 0; }
   li { border-top: 1px solid var(--line); }
@@ -118,5 +169,18 @@ const levels = ['Easy', 'Medium', 'Hard'];
   :global([data-theme=dark]) [data-level=Easy] .level { color: #65dbaf; }
   :global([data-theme=dark]) [data-level=Medium] .level { color: #ffca70; }
   :global([data-theme=dark]) [data-level=Hard] .level { color: #ff91a5; }
-  button { cursor: pointer; margin-bottom: 1rem; width: 100%; }
+  .practice > button { cursor: pointer; margin-bottom: 1rem; width: 100%; }
+  dialog {
+    width: min(26rem, calc(100% - 2rem));
+    padding: 1.5rem;
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow);
+  }
+  dialog::backdrop { background: rgb(8 12 24 / 60%); }
+  dialog h2 { margin: .6rem 0; font-size: 1.45rem; }
+  dialog p { font-size: 1rem; margin-bottom: 1.5rem; }
+  dialog form { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .6rem; }
 </style>
